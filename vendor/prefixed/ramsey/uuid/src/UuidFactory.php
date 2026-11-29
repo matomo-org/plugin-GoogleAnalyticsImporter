@@ -17,12 +17,14 @@ use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Builder\UuidBuilderI
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Codec\CodecInterface;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Converter\NumberConverterInterface;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Converter\TimeConverterInterface;
+use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Exception\InvalidArgumentException;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Generator\DceSecurityGeneratorInterface;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Generator\DefaultTimeGenerator;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Generator\NameGeneratorInterface;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Generator\RandomGeneratorInterface;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Generator\TimeGeneratorInterface;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Generator\UnixTimeGenerator;
+use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Guid\GuidBuilder;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Lazy\LazyUuidFromString;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Provider\NodeProviderInterface;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Provider\Time\FixedTimeProvider;
@@ -31,13 +33,13 @@ use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Type\Integer as Inte
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Type\Time;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Validator\ValidatorInterface;
 use function bin2hex;
+use function chr;
 use function hex2bin;
-use function pack;
+use function ord;
 use function str_pad;
+use function strlen;
 use function strtolower;
 use function substr;
-use function substr_replace;
-use function unpack;
 use const STR_PAD_LEFT;
 class UuidFactory implements UuidFactoryInterface
 {
@@ -380,18 +382,18 @@ class UuidFactory implements UuidFactoryInterface
      */
     private function uuidFromBytesAndVersion(string $bytes, int $version) : UuidInterface
     {
-        /** @var int[] $unpackedTime */
-        $unpackedTime = unpack('n*', substr($bytes, 6, 2));
-        $timeHi = $unpackedTime[1];
-        $timeHiAndVersion = pack('n*', BinaryUtils::applyVersion($timeHi, $version));
-        /** @var int[] $unpackedClockSeq */
-        $unpackedClockSeq = unpack('n*', substr($bytes, 8, 2));
-        $clockSeqHi = $unpackedClockSeq[1];
-        $clockSeqHiAndReserved = pack('n*', BinaryUtils::applyVariant($clockSeqHi));
-        $bytes = substr_replace($bytes, $timeHiAndVersion, 6, 2);
-        $bytes = substr_replace($bytes, $clockSeqHiAndReserved, 8, 2);
+        if (strlen($bytes) !== 16) {
+            throw new InvalidArgumentException('The byte string must be 16 bytes long; received ' . strlen($bytes) . ' bytes');
+        }
+        // The version is the first four bits of the seventh byte, and the variant is the first two bits of the ninth.
+        $bytes[6] = chr(ord($bytes[6]) & 0xf | ($version & 0xf) << 4);
+        $bytes[8] = chr(ord($bytes[8]) & 0x3f | 0x80);
         if ($this->isDefaultFeatureSet) {
             return LazyUuidFromString::fromBytes($bytes);
+        }
+        // GUID fields store the first three fields in little-endian byte order.
+        if ($this->uuidBuilder instanceof GuidBuilder) {
+            $bytes = $bytes[3] . $bytes[2] . $bytes[1] . $bytes[0] . $bytes[5] . $bytes[4] . $bytes[7] . $bytes[6] . substr($bytes, 8);
         }
         return $this->uuid($bytes);
     }

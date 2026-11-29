@@ -14,7 +14,7 @@ class ResourcePolicyMember
             return;
         }
         \Matomo\Dependencies\GoogleAnalyticsImporter\GPBMetadata\Google\Api\FieldBehavior::initOnce();
-        $pool->internalAddGeneratedFile("\n\xb4\x02\n*google/iam/v1/resource_policy_member.proto\x12\rgoogle.iam.v1\"e\n\x14ResourcePolicyMember\x12&\n\x19iam_policy_name_principal\x18\x01 \x01(\tB\x03\xe0A\x03\x12%\n\x18iam_policy_uid_principal\x18\x02 \x01(\tB\x03\xe0A\x03B\x87\x01\n\x11com.google.iam.v1B\x19ResourcePolicyMemberProtoP\x01Z)cloud.google.com/go/iam/apiv1/iampb;iampb\xaa\x02\x13Google.Cloud.Iam.V1\xca\x02\x13Google\\Cloud\\Iam\\V1b\x06proto3", \true);
+        $pool->internalAddGeneratedFile("\n\xb6\x02\n*google/iam/v1/resource_policy_member.proto\x12\rgoogle.iam.v1\"g\n\x14ResourcePolicyMember\x12'\n\x19iam_policy_name_principal\x18\x01 \x01(\tB\x04\xe2A\x01\x03\x12&\n\x18iam_policy_uid_principal\x18\x02 \x01(\tB\x04\xe2A\x01\x03B\x87\x01\n\x11com.google.iam.v1B\x19ResourcePolicyMemberProtoP\x01Z)cloud.google.com/go/iam/apiv1/iampb;iampb\xaa\x02\x13Google.Cloud.Iam.V1\xca\x02\x13Google\\Cloud\\Iam\\V1b\x06proto3", \true);
         static::$is_initialized = \true;
     }
 }

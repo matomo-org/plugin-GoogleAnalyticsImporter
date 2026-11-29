@@ -13,6 +13,7 @@ declare (strict_types=1);
 namespace Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Provider\Node;
 
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Collection\AbstractCollection;
+use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Exception\UnsupportedOperationException;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Provider\NodeProviderInterface;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Type\Hexadecimal;
 /**
@@ -40,6 +41,9 @@ class NodeProviderCollection extends AbstractCollection
     {
         /** @var array<array-key, NodeProviderInterface> $data */
         $data = unserialize($serialized, ['allowed_classes' => [Hexadecimal::class, RandomNodeProvider::class, StaticNodeProvider::class, SystemNodeProvider::class]]);
+        if (!is_array($data)) {
+            throw new UnsupportedOperationException('Attempted to unserialize an invalid value');
+        }
         /** @phpstan-ignore-next-line */
         $this->data = array_filter($data, fn($unserialized): bool => $unserialized instanceof NodeProviderInterface);
     }

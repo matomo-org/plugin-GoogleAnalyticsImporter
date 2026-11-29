@@ -15,8 +15,12 @@ namespace Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Type;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Exception\InvalidArgumentException;
 use ValueError;
 use function is_numeric;
+use function is_string;
+use function preg_replace;
 use function sprintf;
 use function str_starts_with;
+use function strpbrk;
+use function trim;
 /**
  * A value object representing a decimal
  *
@@ -37,12 +41,15 @@ final class Decimal implements NumberInterface
         if (!is_numeric($value)) {
             throw new InvalidArgumentException('Value must be a signed decimal or a string containing only ' . 'digits 0-9 and, optionally, a decimal point or sign (+ or -)');
         }
+        // Remove the whitespace that is_numeric() allows around a number.
+        $value = trim($value, " \t\n\r\v\f");
         // Remove the leading +-symbol.
         if (str_starts_with($value, '+')) {
             $value = substr($value, 1);
         }
-        // For cases like `-0` or `-0.0000`, convert the value to `0`.
-        if (abs((float) $value) === 0.0) {
+        // For cases like `-0` or `-0.0000`, convert the value to `0`. The value
+        // is zero when no digit before the exponent is 1 through 9.
+        if (strpbrk((string) preg_replace('/e.*\\z/is', '', $value), '123456789') === \false) {
             $value = '0';
         }
         if (str_starts_with($value, '-')) {
@@ -94,7 +101,7 @@ final class Decimal implements NumberInterface
     public function __unserialize(array $data) : void
     {
         // @codeCoverageIgnoreStart
-        if (!isset($data['string'])) {
+        if (!is_string($data['string'] ?? null)) {
             throw new ValueError(sprintf('%s(): Argument #1 ($data) is invalid', __METHOD__));
         }
         // @codeCoverageIgnoreEnd

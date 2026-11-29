@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit152857e12ad618a58a68ef558009dd99
+class ComposerStaticInit4579f2ce4ff4bd4b1032aef803b6be1d
 {
     public static $files = array (
         '3b866681a14a27c0c8adec54ba7f6a5c' => __DIR__ . '/../..' . '/google/apiclient/src/aliases.php',
@@ -31,14 +31,22 @@ class ComposerStaticInit152857e12ad618a58a68ef558009dd99
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Brick\\Math\\BigRational' => __DIR__ . '/../..' . '/brick/math/src/BigRational.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Brick\\Math\\Exception\\DivisionByZeroException' => __DIR__ . '/../..' . '/brick/math/src/Exception/DivisionByZeroException.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Brick\\Math\\Exception\\IntegerOverflowException' => __DIR__ . '/../..' . '/brick/math/src/Exception/IntegerOverflowException.php',
+        'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Brick\\Math\\Exception\\InvalidArgumentException' => __DIR__ . '/../..' . '/brick/math/src/Exception/InvalidArgumentException.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Brick\\Math\\Exception\\MathException' => __DIR__ . '/../..' . '/brick/math/src/Exception/MathException.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Brick\\Math\\Exception\\NegativeNumberException' => __DIR__ . '/../..' . '/brick/math/src/Exception/NegativeNumberException.php',
+        'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Brick\\Math\\Exception\\NoInverseException' => __DIR__ . '/../..' . '/brick/math/src/Exception/NoInverseException.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Brick\\Math\\Exception\\NumberFormatException' => __DIR__ . '/../..' . '/brick/math/src/Exception/NumberFormatException.php',
+        'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Brick\\Math\\Exception\\PlatformException' => __DIR__ . '/../..' . '/brick/math/src/Exception/PlatformException.php',
+        'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Brick\\Math\\Exception\\RandomSourceException' => __DIR__ . '/../..' . '/brick/math/src/Exception/RandomSourceException.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Brick\\Math\\Exception\\RoundingNecessaryException' => __DIR__ . '/../..' . '/brick/math/src/Exception/RoundingNecessaryException.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Brick\\Math\\Internal\\Calculator' => __DIR__ . '/../..' . '/brick/math/src/Internal/Calculator.php',
+        'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Brick\\Math\\Internal\\CalculatorRegistry' => __DIR__ . '/../..' . '/brick/math/src/Internal/CalculatorRegistry.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Brick\\Math\\Internal\\Calculator\\BcMathCalculator' => __DIR__ . '/../..' . '/brick/math/src/Internal/Calculator/BcMathCalculator.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Brick\\Math\\Internal\\Calculator\\GmpCalculator' => __DIR__ . '/../..' . '/brick/math/src/Internal/Calculator/GmpCalculator.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Brick\\Math\\Internal\\Calculator\\NativeCalculator' => __DIR__ . '/../..' . '/brick/math/src/Internal/Calculator/NativeCalculator.php',
+        'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Brick\\Math\\Internal\\DecimalHelper' => __DIR__ . '/../..' . '/brick/math/src/Internal/DecimalHelper.php',
+        'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Brick\\Math\\Internal\\Safe' => __DIR__ . '/../..' . '/brick/math/src/Internal/Safe.php',
+        'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Brick\\Math\\NumberSyntax' => __DIR__ . '/../..' . '/brick/math/src/NumberSyntax.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Brick\\Math\\RoundingMode' => __DIR__ . '/../..' . '/brick/math/src/RoundingMode.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Firebase\\JWT\\BeforeValidException' => __DIR__ . '/../..' . '/firebase/php-jwt/src/BeforeValidException.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Firebase\\JWT\\CachedKeySet' => __DIR__ . '/../..' . '/firebase/php-jwt/src/CachedKeySet.php',
@@ -103,8 +111,8 @@ class ComposerStaticInit152857e12ad618a58a68ef558009dd99
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\GPBMetadata\\Google\\Iam\\V1\\Options' => __DIR__ . '/../..' . '/google/common-protos/metadata/Iam/V1/Options.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\GPBMetadata\\Google\\Iam\\V1\\Policy' => __DIR__ . '/../..' . '/google/common-protos/metadata/Iam/V1/Policy.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\GPBMetadata\\Google\\Iam\\V1\\ResourcePolicyMember' => __DIR__ . '/../..' . '/google/common-protos/metadata/Iam/V1/ResourcePolicyMember.php',
-        'Matomo\\Dependencies\\GoogleAnalyticsImporter\\GPBMetadata\\Google\\Logging\\Type\\HttpRequest' => __DIR__ . '/../..' . '/google/common-protos/metadata/Google/Logging/Type/HttpRequest.php',
-        'Matomo\\Dependencies\\GoogleAnalyticsImporter\\GPBMetadata\\Google\\Logging\\Type\\LogSeverity' => __DIR__ . '/../..' . '/google/common-protos/metadata/Google/Logging/Type/LogSeverity.php',
+        'Matomo\\Dependencies\\GoogleAnalyticsImporter\\GPBMetadata\\Google\\Logging\\Type\\HttpRequest' => __DIR__ . '/../..' . '/google/common-protos/metadata/Logging/Type/HttpRequest.php',
+        'Matomo\\Dependencies\\GoogleAnalyticsImporter\\GPBMetadata\\Google\\Logging\\Type\\LogSeverity' => __DIR__ . '/../..' . '/google/common-protos/metadata/Logging/Type/LogSeverity.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\GPBMetadata\\Google\\Longrunning\\Operations' => __DIR__ . '/../..' . '/google/longrunning/metadata/Longrunning/Operations.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\GPBMetadata\\Google\\Protobuf\\Any' => __DIR__ . '/../..' . '/google/protobuf/src/GPBMetadata/Google/Protobuf/Any.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\GPBMetadata\\Google\\Protobuf\\Api' => __DIR__ . '/../..' . '/google/protobuf/src/GPBMetadata/Google/Protobuf/Api.php',
@@ -897,9 +905,11 @@ class ComposerStaticInit152857e12ad618a58a68ef558009dd99
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Google\\ApiCore\\GapicClientTrait' => __DIR__ . '/../..' . '/google/gax/src/GapicClientTrait.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Google\\ApiCore\\GrpcSupportTrait' => __DIR__ . '/../..' . '/google/gax/src/GrpcSupportTrait.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Google\\ApiCore\\HeaderCredentialsInterface' => __DIR__ . '/../..' . '/google/gax/src/HeaderCredentialsInterface.php',
+        'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Google\\ApiCore\\IamProviderInterface' => __DIR__ . '/../..' . '/google/gax/src/IamProviderInterface.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Google\\ApiCore\\InsecureCredentialsWrapper' => __DIR__ . '/../..' . '/google/gax/src/InsecureCredentialsWrapper.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Google\\ApiCore\\InsecureRequestBuilder' => __DIR__ . '/../..' . '/google/gax/src/InsecureRequestBuilder.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Google\\ApiCore\\KnownTypes' => __DIR__ . '/../..' . '/google/gax/src/KnownTypes.php',
+        'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Google\\ApiCore\\LongRunningOperationProviderInterface' => __DIR__ . '/../..' . '/google/gax/src/LongRunningOperationProviderInterface.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Google\\ApiCore\\LongRunning\\Gapic\\OperationsGapicClient' => __DIR__ . '/../..' . '/google/longrunning/src/ApiCore/LongRunning/Gapic/OperationsGapicClient.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Google\\ApiCore\\LongRunning\\OperationsClient' => __DIR__ . '/../..' . '/google/longrunning/src/ApiCore/LongRunning/OperationsClient.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Google\\ApiCore\\Middleware\\CredentialsWrapperMiddleware' => __DIR__ . '/../..' . '/google/gax/src/Middleware/CredentialsWrapperMiddleware.php',
@@ -944,6 +954,7 @@ class ComposerStaticInit152857e12ad618a58a68ef558009dd99
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Google\\ApiCore\\ServerStream' => __DIR__ . '/../..' . '/google/gax/src/ServerStream.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Google\\ApiCore\\ServerStreamingCallInterface' => __DIR__ . '/../..' . '/google/gax/src/ServerStreamingCallInterface.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Google\\ApiCore\\ServiceAddressTrait' => __DIR__ . '/../..' . '/google/gax/src/ServiceAddressTrait.php',
+        'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Google\\ApiCore\\ServiceInterface' => __DIR__ . '/../..' . '/google/gax/src/ServiceInterface.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Google\\ApiCore\\Testing\\GeneratedTest' => __DIR__ . '/../..' . '/google/gax/src/Testing/GeneratedTest.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Google\\ApiCore\\Testing\\MessageAwareArrayComparator' => __DIR__ . '/../..' . '/google/gax/src/Testing/MessageAwareArrayComparator.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Google\\ApiCore\\Testing\\MessageAwareExporter' => __DIR__ . '/../..' . '/google/gax/src/Testing/MessageAwareExporter.php',
@@ -1819,6 +1830,7 @@ class ComposerStaticInit152857e12ad618a58a68ef558009dd99
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Ramsey\\Uuid\\Generator\\TimeGeneratorFactory' => __DIR__ . '/../..' . '/ramsey/uuid/src/Generator/TimeGeneratorFactory.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Ramsey\\Uuid\\Generator\\TimeGeneratorInterface' => __DIR__ . '/../..' . '/ramsey/uuid/src/Generator/TimeGeneratorInterface.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Ramsey\\Uuid\\Generator\\UnixTimeGenerator' => __DIR__ . '/../..' . '/ramsey/uuid/src/Generator/UnixTimeGenerator.php',
+        'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Ramsey\\Uuid\\Generator\\UnixTimeSequence' => __DIR__ . '/../..' . '/ramsey/uuid/src/Generator/UnixTimeSequence.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Ramsey\\Uuid\\Guid\\Fields' => __DIR__ . '/../..' . '/ramsey/uuid/src/Guid/Fields.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Ramsey\\Uuid\\Guid\\Guid' => __DIR__ . '/../..' . '/ramsey/uuid/src/Guid/Guid.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Ramsey\\Uuid\\Guid\\GuidBuilder' => __DIR__ . '/../..' . '/ramsey/uuid/src/Guid/GuidBuilder.php',
@@ -2224,7 +2236,7 @@ class ComposerStaticInit152857e12ad618a58a68ef558009dd99
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->classMap = ComposerStaticInit152857e12ad618a58a68ef558009dd99::$classMap;
+            $loader->classMap = ComposerStaticInit4579f2ce4ff4bd4b1032aef803b6be1d::$classMap;
 
         }, null, ClassLoader::class);
     }
