@@ -58,6 +58,7 @@ use const PHP_INT_SIZE;
 class FeatureSet
 {
     private ?TimeProviderInterface $timeProvider = null;
+    private ?DceSecurityProviderInterface $dceSecurityProvider = null;
     private CalculatorInterface $calculator;
     private CodecInterface $codec;
     private DceSecurityGeneratorInterface $dceSecurityGenerator;
@@ -79,12 +80,10 @@ class FeatureSet
      *
      * @phpstan-ignore constructor.unusedParameter ($forceNoBigNumber is deprecated)
      */
-    public function __construct(bool $useGuids = \false, private bool $force32Bit = \false, bool $forceNoBigNumber = \false, private bool $ignoreSystemNode = \false, private bool $enablePecl = \false)
+    public function __construct(private bool $useGuids = \false, private bool $force32Bit = \false, bool $forceNoBigNumber = \false, private bool $ignoreSystemNode = \false, private bool $enablePecl = \false)
     {
         $this->randomGenerator = $this->buildRandomGenerator();
         $this->setCalculator(new BrickMathCalculator());
-        $this->builder = $this->buildUuidBuilder($useGuids);
-        $this->codec = $this->buildCodec($useGuids);
         $this->nodeProvider = $this->buildNodeProvider();
         $this->nameGenerator = $this->buildNameGenerator();
         $this->setTimeProvider(new SystemTimeProvider());
@@ -185,15 +184,16 @@ class FeatureSet
         $this->calculator = $calculator;
         $this->numberConverter = $this->buildNumberConverter($calculator);
         $this->timeConverter = $this->buildTimeConverter($calculator);
-        if (isset($this->timeProvider)) {
-            $this->timeGenerator = $this->buildTimeGenerator($this->timeProvider);
-        }
+        $this->builder = $this->buildUuidBuilder($this->useGuids);
+        $this->codec = $this->buildCodec($this->useGuids);
+        $this->rebuildTimeGenerators();
     }
     /**
      * Sets the DCE Security provider to use in this environment
      */
     public function setDceSecurityProvider(DceSecurityProviderInterface $dceSecurityProvider) : void
     {
+        $this->dceSecurityProvider = $dceSecurityProvider;
         $this->dceSecurityGenerator = $this->buildDceSecurityGenerator($dceSecurityProvider);
     }
     /**
@@ -202,9 +202,7 @@ class FeatureSet
     public function setNodeProvider(NodeProviderInterface $nodeProvider) : void
     {
         $this->nodeProvider = $nodeProvider;
-        if (isset($this->timeProvider)) {
-            $this->timeGenerator = $this->buildTimeGenerator($this->timeProvider);
-        }
+        $this->rebuildTimeGenerators();
     }
     /**
      * Sets the time provider to use in this environment
@@ -212,7 +210,7 @@ class FeatureSet
     public function setTimeProvider(TimeProviderInterface $timeProvider) : void
     {
         $this->timeProvider = $timeProvider;
-        $this->timeGenerator = $this->buildTimeGenerator($timeProvider);
+        $this->rebuildTimeGenerators();
     }
     /**
      * Set the validator to use in this environment
@@ -319,6 +317,19 @@ class FeatureSet
             return new GuidBuilder($this->numberConverter, $this->timeConverter);
         }
         return new FallbackBuilder([new Rfc4122UuidBuilder($this->numberConverter, $this->timeConverter), new NonstandardUuidBuilder($this->numberConverter, $this->timeConverter)]);
+    }
+    /**
+     * Rebuilds the time generator and the DCE Security generator that wraps it
+     */
+    private function rebuildTimeGenerators() : void
+    {
+        if ($this->timeProvider === null) {
+            return;
+        }
+        $this->timeGenerator = $this->buildTimeGenerator($this->timeProvider);
+        if ($this->dceSecurityProvider !== null) {
+            $this->dceSecurityGenerator = $this->buildDceSecurityGenerator($this->dceSecurityProvider);
+        }
     }
     /**
      * Returns true if the PHP build is 64-bit

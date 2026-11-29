@@ -14,6 +14,7 @@ namespace Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Lazy;
 
 use DateTimeInterface;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Converter\NumberConverterInterface;
+use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Exception\InvalidUuidStringException;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Exception\UnsupportedOperationException;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Fields\FieldsInterface;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Rfc4122\UuidV1;
@@ -26,8 +27,11 @@ use ValueError;
 use function assert;
 use function bin2hex;
 use function hex2bin;
+use function preg_match;
 use function sprintf;
 use function str_replace;
+use function strcmp;
+use function strtolower;
 use function substr;
 /**
  * Lazy version of a UUID: its format has not been determined yet, so it is mostly only usable for string/bytes
@@ -47,6 +51,10 @@ use function substr;
 final class LazyUuidFromString implements UuidInterface
 {
     public const VALID_REGEX = '/\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\z/ms';
+    /**
+     * The factory that builds every wrapped UUID; it is created on first use.
+     */
+    private static ?UuidFactory $factory = null;
     private ?UuidInterface $unwrapped = null;
     /**
      * @param non-empty-string $uuid
@@ -74,10 +82,16 @@ final class LazyUuidFromString implements UuidInterface
      * {@inheritDoc}
      *
      * @param non-empty-string $data
+     *
+     * @throws InvalidUuidStringException if the data is not a UUID string in the standard format
      */
     public function unserialize(string $data) : void
     {
-        $this->uuid = $data;
+        $uuid = strtolower($data);
+        if (preg_match(self::VALID_REGEX, $uuid) !== 1) {
+            throw new InvalidUuidStringException('Invalid UUID string: ' . $data);
+        }
+        $this->uuid = $uuid;
     }
     /**
      * @param array{string?: non-empty-string} $data
@@ -160,7 +174,7 @@ final class LazyUuidFromString implements UuidInterface
     }
     public function compareTo(UuidInterface $other) : int
     {
-        return ($this->unwrapped ?? $this->unwrap())->compareTo($other);
+        return strcmp($this->uuid, $other->toString()) <=> 0;
     }
     public function equals(?object $other) : bool
     {
@@ -324,17 +338,22 @@ final class LazyUuidFromString implements UuidInterface
         if ($instance instanceof UuidV1) {
             return $instance;
         }
-        assert($instance instanceof UuidV6);
+        if (!$instance instanceof UuidV6) {
+            throw new UnsupportedOperationException('Not a version 1 or version 6 UUID');
+        }
         return $instance->toUuidV1();
     }
     public function toUuidV6() : UuidV6
     {
         $instance = $this->unwrapped ?? $this->unwrap();
-        assert($instance instanceof UuidV6);
+        if (!$instance instanceof UuidV6) {
+            throw new UnsupportedOperationException('Not a version 6 UUID');
+        }
         return $instance;
     }
     private function unwrap() : UuidInterface
     {
-        return $this->unwrapped = (new UuidFactory())->fromString($this->uuid);
+        self::$factory ??= new UuidFactory();
+        return $this->unwrapped = self::$factory->fromString($this->uuid);
     }
 }

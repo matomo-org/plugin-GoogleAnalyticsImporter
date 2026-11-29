@@ -15,11 +15,13 @@ namespace Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Rfc4122;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Codec\CodecInterface;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Converter\NumberConverterInterface;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Converter\TimeConverterInterface;
+use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Exception\DceSecurityException;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Exception\InvalidArgumentException;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Rfc4122\FieldsInterface as Rfc4122FieldsInterface;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Type\Integer as IntegerObject;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Uuid;
 use function hexdec;
+use function sprintf;
 /**
  * DCE Security version, or version 2, UUIDs include local domain identifier, local ID for the specified domain, and
  * node values that are combined into a 128-bit unsigned integer
@@ -73,10 +75,16 @@ final class UuidV2 extends Uuid implements UuidInterface
     }
     /**
      * Returns the string name of the local domain
+     *
+     * @throws DceSecurityException if the local domain is not one of the DCE Security domains
      */
     public function getLocalDomainName() : string
     {
-        return Uuid::DCE_DOMAIN_NAMES[$this->getLocalDomain()];
+        $localDomain = $this->getLocalDomain();
+        if (!isset(Uuid::DCE_DOMAIN_NAMES[$localDomain])) {
+            throw new DceSecurityException(sprintf('Local domain %d is not a known DCE Security domain', $localDomain));
+        }
+        return Uuid::DCE_DOMAIN_NAMES[$localDomain];
     }
     /**
      * Returns the local identifier for the domain used to create this version 2 UUID

@@ -84,7 +84,7 @@ class DefaultTimeGenerator implements TimeGeneratorInterface
         if (is_int($node)) {
             $node = dechex($node);
         }
-        if (!preg_match('/^[A-Fa-f0-9]+$/', (string) $node) || strlen((string) $node) > 12) {
+        if (!preg_match('/\\A[A-Fa-f0-9]+\\z/', (string) $node) || strlen((string) $node) > 12) {
             throw new InvalidArgumentException('Invalid node value');
         }
         return (string) hex2bin(str_pad((string) $node, 12, '0', STR_PAD_LEFT));

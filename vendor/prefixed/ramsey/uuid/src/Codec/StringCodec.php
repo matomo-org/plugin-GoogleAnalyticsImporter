@@ -20,8 +20,8 @@ use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\UuidInterface;
 use function bin2hex;
 use function hex2bin;
 use function implode;
+use function preg_match;
 use function sprintf;
-use function str_replace;
 use function strlen;
 use function substr;
 /**
@@ -31,6 +31,11 @@ use function substr;
  */
 class StringCodec implements CodecInterface
 {
+    /**
+     * Pattern to match a UUID string: 32 hexadecimal digits with hyphens in all four standard positions or with no
+     * hyphens, optionally in one pair of braces, optionally after one "urn:" prefix, one "uuid:" prefix, or both.
+     */
+    private const ENCODED_PATTERN = '/\\A(?:urn:)?(?:uuid:)?(\\{)?' . '([0-9a-f]{8})(-?)([0-9a-f]{4})\\3([0-9a-f]{4})\\3([0-9a-f]{4})\\3([0-9a-f]{12})' . '(?(1)\\})\\z/Di';
     /**
      * Constructs a StringCodec
      *
@@ -83,11 +88,13 @@ class StringCodec implements CodecInterface
      */
     protected function getBytes(string $encodedUuid) : string
     {
-        $parsedUuid = str_replace(['urn:', 'uuid:', 'URN:', 'UUID:', '{', '}', '-'], '', $encodedUuid);
-        $components = [substr($parsedUuid, 0, 8), substr($parsedUuid, 8, 4), substr($parsedUuid, 12, 4), substr($parsedUuid, 16, 4), substr($parsedUuid, 20)];
+        if (preg_match(self::ENCODED_PATTERN, $encodedUuid, $matches) !== 1) {
+            throw new InvalidUuidStringException('Invalid UUID string: ' . $encodedUuid);
+        }
+        $components = [$matches[2], $matches[4], $matches[5], $matches[6], $matches[7]];
         if (!Uuid::isValid(implode('-', $components))) {
             throw new InvalidUuidStringException('Invalid UUID string: ' . $encodedUuid);
         }
-        return (string) hex2bin($parsedUuid);
+        return (string) hex2bin(implode('', $components));
     }
 }

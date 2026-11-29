@@ -16,6 +16,7 @@ use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Collection\AbstractCollec
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Converter\Number\GenericNumberConverter;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Converter\Time\GenericTimeConverter;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Converter\Time\PhpTimeConverter;
+use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Exception\UnsupportedOperationException;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Guid\GuidBuilder;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Math\BrickMathCalculator;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Ramsey\Uuid\Nonstandard\UuidBuilder as NonstandardUuidBuilder;
@@ -50,6 +51,9 @@ class BuilderCollection extends AbstractCollection
     {
         /** @var array<array-key, UuidBuilderInterface> $data */
         $data = unserialize($serialized, ['allowed_classes' => [BrickMathCalculator::class, GenericNumberConverter::class, GenericTimeConverter::class, GuidBuilder::class, NonstandardUuidBuilder::class, PhpTimeConverter::class, Rfc4122UuidBuilder::class]]);
+        if (!is_array($data)) {
+            throw new UnsupportedOperationException('Attempted to unserialize an invalid value');
+        }
         $this->data = array_filter($data, function ($unserialized) : bool {
             /** @phpstan-ignore instanceof.alwaysTrue */
             return $unserialized instanceof UuidBuilderInterface;

@@ -32,7 +32,7 @@
  */
 namespace Matomo\Dependencies\GoogleAnalyticsImporter\Google\ApiCore;
 
-use Matomo\Dependencies\GoogleAnalyticsImporter\Google\ApiCore\LongRunning\OperationsClient;
+use Matomo\Dependencies\GoogleAnalyticsImporter\Google\ApiCore\LongRunning\OperationsClient as DeprecatedOperationsClient;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Google\ApiCore\Middleware\CredentialsWrapperMiddleware;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Google\ApiCore\Middleware\FixedHeaderMiddleware;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Google\ApiCore\Middleware\OperationsMiddleware;
@@ -50,6 +50,7 @@ use Matomo\Dependencies\GoogleAnalyticsImporter\Google\ApiCore\Transport\GrpcTra
 use Matomo\Dependencies\GoogleAnalyticsImporter\Google\ApiCore\Transport\RestTransport;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Google\ApiCore\Transport\TransportInterface;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Google\Auth\FetchAuthTokenInterface;
+use Matomo\Dependencies\GoogleAnalyticsImporter\Google\LongRunning\Client\OperationsClient;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Google\LongRunning\Operation;
 use Matomo\Dependencies\GoogleAnalyticsImporter\Google\Protobuf\Internal\Message;
 use Matomo\Dependencies\GoogleAnalyticsImporter\GuzzleHttp\Promise\PromiseInterface;
@@ -163,7 +164,7 @@ trait GapicClientTrait
      *
      * @experimental
      */
-    public function close()
+    public function close() : void
     {
         $this->transport->close();
     }
@@ -299,6 +300,8 @@ trait GapicClientTrait
         // Set the credentialsWrapper
         if (isset($options['apiKey'])) {
             $this->credentialsWrapper = new ApiKeyHeaderCredentials($options['apiKey'], $options['credentialsConfig']['quotaProject'] ?? null);
+        } elseif ($hasEmulator && !isset($options['credentials'])) {
+            $this->credentialsWrapper = new InsecureCredentialsWrapper();
         } else {
             $enableRegionalAccessBoundary = filter_var(getenv('GOOGLE_AUTH_TRUST_BOUNDARY_ENABLE_EXPERIMENT'), \FILTER_VALIDATE_BOOLEAN);
             $isRegional = str_ends_with($options['apiEndpoint'], '.rep.googleapis.com') || str_ends_with($options['apiEndpoint'], '.rep.sandbox.googleapis.com');
@@ -357,7 +360,7 @@ trait GapicClientTrait
     }
     /**
      * @param array $options
-     * @return OperationsClient
+     * @return DeprecatedOperationsClient|OperationsClient|object
      */
     private function createOperationsClient(array $options)
     {
@@ -367,7 +370,8 @@ trait GapicClientTrait
             return $operationsClient;
         }
         // operationsClientClass option
-        $operationsClientClass = $this->pluck('operationsClientClass', $options, \false) ?: OperationsCLient::class;
+        $defaultClass = $this->isBackwardsCompatibilityMode() ? DeprecatedOperationsClient::class : OperationsClient::class;
+        $operationsClientClass = $this->pluck('operationsClientClass', $options, \false) ?: $defaultClass;
         return new $operationsClientClass($options);
     }
     /**
@@ -672,8 +676,12 @@ trait GapicClientTrait
      */
     private function startResumableUploadCall(string $methodName, array $optionalArgs, string $decodeType, ?Message $request, ?string $interfaceName = null)
     {
+        if (isset($this->retrySettings[$methodName])) {
+            $callConstructionOptions = $this->configureCallConstructionOptions($methodName, $optionalArgs);
+            $optionalArgs['retrySettings'] = $callConstructionOptions['retrySettings'];
+        }
         $call = new Call($this->buildMethod($interfaceName, $methodName), $decodeType, $request, $this->descriptors[$methodName] ?? [], Call::RESUMABLE_UPLOAD_CALL);
-        return new ResumableUpload($this->resumableUploadClient, $call, $optionalArgs, $optionalArgs['uploadUrl'] ?? null);
+        return new ResumableUpload($this->resumableUploadClient, $call, $optionalArgs, $optionalArgs['uploadUrl'] ?? null, $optionalArgs['chunkSize'] ?? null);
     }
     /**
      * @param string $methodName

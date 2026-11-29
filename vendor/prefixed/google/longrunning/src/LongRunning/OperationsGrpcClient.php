@@ -28,6 +28,8 @@ namespace Matomo\Dependencies\GoogleAnalyticsImporter\Google\LongRunning;
  * Google Cloud Pub/Sub API) to receive the response.  Any API service that
  * returns long-running operations should implement the `Operations` interface
  * so developers can have a consistent client experience.
+ *
+ * @deprecated Please use the new service client {@see \Google\LongRunning\Client\OperationsClient}.
  */
 class OperationsGrpcClient extends \Matomo\Dependencies\GoogleAnalyticsImporter\Grpc\BaseStub
 {
