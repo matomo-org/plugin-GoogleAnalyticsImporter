@@ -10,6 +10,7 @@
         "RemoveClientConfiguration": "Ukloni konfiguraciju klijenta",
         "Start": "Početak",
         "StartDate": "Datum početka",
+        "Status": "Stanje",
         "StatusCloudRateLimitedName": "Ograničena stopa (račun)",
         "StatusErroredName": "Greška",
         "StatusFutureDateImportPendingName": "Aktualizirano",
