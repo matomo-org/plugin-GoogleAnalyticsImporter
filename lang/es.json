@@ -71,7 +71,7 @@
         "InvalidClientJson": "JSON no válido en el archivo de credenciales; intente volver a descargar el archivo desde la consola de APIs de Google.",
         "InvalidDateFormat": "La fecha debe tener el siguiente formato: %1$s",
         "InvalidDateRange": "Intervalo de fechas no válido: la fecha de inicio debe ser anterior a la fecha de fin.",
-        "InvalidRedirectUriInClientConfiguration": "redirect_uris no válido: al menos un URI debe coincidir con el URI «%1$s» en el archivo de configuración subido",
+        "InvalidRedirectUriInClientConfiguration": "redirect_uris no válido: al menos una URL debe coincidir con la URL \"%1$s\" en el archivo de configuración subido",
         "IsMobileApp": "Aplicación móvil",
         "IsMobileAppHelp": "Si su propiedad de Analytics corresponde a una aplicación móvil, marque esta casilla. De lo contrario, la importación puede fallar si no hay ninguna URL asociada a su propiedad.",
         "IsVerboseLoggingEnabled": "Activar el registro detallado",
