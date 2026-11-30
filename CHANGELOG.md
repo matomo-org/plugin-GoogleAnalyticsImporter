@@ -1,5 +1,9 @@
 ## Changelog
 
+# 6.0.11
+
+- Updated translations
+
 # 6.0.10 - 2026-11-30
 
 - Fixed "isLater() on null" when resuming a GA4 import with only one reimport range
