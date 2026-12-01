@@ -100,38 +100,12 @@ class GoogleAnalyticsImporterTest extends IntegrationTestCase
      */
     public function testGetConfigureConnectPropsProvidesOAuthClientValuesForTheCurrentHost(string $requestUri)
     {
-        $serverBackup = $_SERVER;
-        $getBackup = $_GET;
-        $generalConfig = Config::getInstance()->General;
-        $generalBackup = $generalConfig;
-        $generalConfig['trusted_hosts'] = ['analytics.example.com'];
-        $generalConfig['disable_tracking_matomo_app_links'] = 0;
-        Config::getInstance()->General = $generalConfig;
-        $_SERVER['HTTP_HOST'] = 'analytics.example.com';
-        $_SERVER['HTTPS'] = 'on';
-        $_SERVER['REQUEST_URI'] = $requestUri;
-        $_GET['module'] = 'GoogleAnalyticsImporter';
-        $_GET['action'] = 'index';
-        $_SERVER['SCRIPT_NAME'] = '/matomo/index.php';
-        // a different host, so the piwik_url fallback cannot satisfy the redirect URI check
-        Option::set(SettingsPiwik::OPTION_PIWIK_URL, 'https://other.example.org/');
-
-        try {
+        [$props, $client] = $this->runAsRequestTo($requestUri, function () {
             $props = GoogleAnalyticsImporter::getConfigureConnectProps('nonce');
-
-            $authorization = StaticContainer::get(Authorization::class);
-            $authorization->saveConfig(json_encode(['web' => [
-                'client_id' => 'id',
-                'client_secret' => 'secret',
-                'redirect_uris' => [$props['authorizedRedirectUrl']],
-            ]]));
             $client = new Client();
-            $authorization->configureClient($client);
-        } finally {
-            $_SERVER = $serverBackup;
-            $_GET = $getBackup;
-            Config::getInstance()->General = $generalBackup;
-        }
+            $this->configureClientWithRedirectUri($client, $props['authorizedRedirectUrl']);
+            return [$props, $client];
+        });
 
         $this->assertSame($props['authorizedRedirectUrl'], $client->getRedirectUri());
         $this->assertSame('https://analytics.example.com', $props['authorizedJsOrigin']);
@@ -146,6 +120,67 @@ class GoogleAnalyticsImporterTest extends IntegrationTestCase
             'with index.php' => ['/matomo/index.php?module=GoogleAnalyticsImporter&action=index'],
             'without index.php' => ['/matomo/?module=GoogleAnalyticsImporter&action=index'],
         ];
+    }
+
+    public function testConfigureClientRejectsUnregisteredRedirectUriAndNamesTheDisplayedOne()
+    {
+        Fixture::loadAllTranslations();
+        try {
+            $message = $this->runAsRequestTo('/matomo/?module=GoogleAnalyticsImporter&action=index', function () {
+                try {
+                    $this->configureClientWithRedirectUri(new Client(), 'https://analytics.example.com/elsewhere/index.php?module=GoogleAnalyticsImporter&action=processAuthCode');
+                } catch (\Exception $e) {
+                    return $e->getMessage();
+                }
+                return null;
+            });
+        } finally {
+            Fixture::resetTranslations();
+        }
+
+        $this->assertNotNull($message, 'configureClient() accepted an unregistered redirect URI');
+        $this->assertStringContainsString('"https://analytics.example.com/matomo/index.php?module=GoogleAnalyticsImporter&action=processAuthCode"', $message);
+    }
+
+    /**
+     * Runs $callback as a request to $requestUri on analytics.example.com, with Matomo's stored URL on another host
+     * so the piwik_url fallback cannot satisfy the redirect URI check.
+     */
+    private function runAsRequestTo(string $requestUri, callable $callback)
+    {
+        $serverBackup = $_SERVER;
+        $getBackup = $_GET;
+        $generalConfig = Config::getInstance()->General;
+        $generalBackup = $generalConfig;
+        $generalConfig['trusted_hosts'] = ['analytics.example.com'];
+        $generalConfig['disable_tracking_matomo_app_links'] = 0;
+        Config::getInstance()->General = $generalConfig;
+        $_SERVER['HTTP_HOST'] = 'analytics.example.com';
+        $_SERVER['HTTPS'] = 'on';
+        $_SERVER['REQUEST_URI'] = $requestUri;
+        $_GET['module'] = 'GoogleAnalyticsImporter';
+        $_GET['action'] = 'index';
+        $_SERVER['SCRIPT_NAME'] = '/matomo/index.php';
+        Option::set(SettingsPiwik::OPTION_PIWIK_URL, 'https://other.example.org/');
+
+        try {
+            return $callback();
+        } finally {
+            $_SERVER = $serverBackup;
+            $_GET = $getBackup;
+            Config::getInstance()->General = $generalBackup;
+        }
+    }
+
+    private function configureClientWithRedirectUri(Client $client, string $redirectUri): void
+    {
+        $authorization = StaticContainer::get(Authorization::class);
+        $authorization->saveConfig(json_encode(['web' => [
+            'client_id' => 'id',
+            'client_secret' => 'secret',
+            'redirect_uris' => [$redirectUri],
+        ]]));
+        $authorization->configureClient($client);
     }
 
     /**
