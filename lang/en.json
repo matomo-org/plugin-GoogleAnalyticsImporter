@@ -1,6 +1,12 @@
 {
     "GoogleAnalyticsImporter": {
         "AdminMenuTitle": "Google Analytics Import",
+        "AdvancedStep1Desc": "The configuration requires the fields listed below. Please use the values provided:",
+        "AdvancedStep1Title": "Follow our instructions to retrieve your OAuth Client configuration",
+        "AdvancedStep2Desc": "Once your OAuth client is created, click %1$sDownload JSON%2$s in Google Cloud.",
+        "AdvancedStep2Title": "Download the client configuration JSON",
+        "AdvancedStep3Desc": "Select the file you just downloaded.",
+        "AdvancedStep3Title": "Upload the JSON file to Matomo",
         "ConfigureTheImporter": "Configure the Importer",
         "ConfigureTheImporterLabel1": "Import your Google Analytics properties and reporting data to create a backup and analyse them using Matomo’s powerful analytics tools. Once you connect the importer, select which Google Analytics properties to import and Matomo will automatically create a new website for each one.",
         "ConfigureTheImporterLabel2": "In order to import your data from Google Analytics, Matomo need access to this data.",
@@ -137,6 +143,9 @@
         "OauthFailedMessage": "We encountered an issue during the authorization process for importing your GA reports. To try again, please click the button below. If the problem persists, please contact our support team for assistance. They will assist you in resolving the issue and getting your historical GA data imported.",
         "ConfigureImportNotificationMessage": "Don't miss out on your valuable historical insights! %1$sImport your Google Analytics data for %2$s%3$s into your Matomo platform now.",
         "FutureDateHelp": "The import process has been stopped because it attempted to import data for a future or present date (%1$s). The importer will automatically retry the import tomorrow to ensure that correct and complete data is imported. ",
+        "GoogleAuthorizedJavaScriptOrigin": "Authorized JavaScript origin",
+        "GoogleAuthorizedRedirectUri": "Authorized redirect URL",
+        "StepByStepInstructions": "Step-by-step instructions",
         "GoogleOauthCompleteWarning": "%1$sNote:%2$s You may receive a warning from Google when completing the OAuth process saying \"%1$sGoogle hasn’t verified this app%2$s\". In this case, you can safely continue by clicking on \"%1$sAdvanced%2$s\", and then \"%1$sGo to matomo.cloud (unsafe)%2$s\".",
         "NoDataScreenIntro": "Importing your Google Analytics data is easy with Matomo. You can use this to create a backup of your properties and reporting data, and analyse them using Matomo.",
         "NoDataScreenOptionsDescription": "You can choose from two options: connecting with your Google Analytics account is the easiest option and works for small and medium traffic websites. If you have many websites or some high-traffic websites, the advanced Google OAuth configuration will allow faster migration of data.",

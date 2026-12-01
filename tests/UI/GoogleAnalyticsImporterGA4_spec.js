@@ -188,6 +188,13 @@ describe("GoogleAnalyticsImporterGA4", function () {
         await page.waitForSelector('.pageWrap');
         await waitForPageContent();
 
+        await page.waitForSelector('.gaImporterConfigureConnection__card');
+        expect(await page.$$eval('.gaImporterConfigureConnection__card', (cards) => cards.length)).to.equal(3);
+        const configValues = await page.$$eval('.gaImporterConfigureConnection__configValue', (values) => values.map((value) => value.textContent.trim()));
+        expect(configValues).to.have.lengthOf(2);
+        expect(configValues[1]).to.match(/^https?:\/\/[^?]+\/index\.php\?module=GoogleAnalyticsImporter&action=processAuthCode$/);
+        expect(configValues[1].startsWith(configValues[0] + '/')).to.equal(true);
+
         await removeStartResumeFinishTime();
 
         const content = await page.$('.pageWrap');

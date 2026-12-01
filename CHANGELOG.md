@@ -2,6 +2,7 @@
 
 # 6.0.11
 
+- Added step-by-step instructions for setting up the Google OAuth client configuration
 - Updated translations
 
 # 6.0.10 - 2026-11-30
