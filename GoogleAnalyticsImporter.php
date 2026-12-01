@@ -112,6 +112,8 @@ class GoogleAnalyticsImporter extends \Piwik\Plugin
     {
         $stylesheets[] = "plugins/GoogleAnalyticsImporter/vue/src/ImportStatus/ImportStatus.less";
         $stylesheets[] = "plugins/GoogleAnalyticsImporter/stylesheets/styles.less";
+        // Always loaded: ConfigureConnection.less below is swapped for ConnectAccounts' own when it handles Google OAuth
+        $stylesheets[] = "plugins/GoogleAnalyticsImporter/vue/src/Configure/ConfigureConnectionSteps.less";
         if (Manager::getInstance()->isPluginActivated('ConnectAccounts') && ConnectAccounts::isMatomoOAuthEnabled()) {
             $stylesheets[] = "plugins/ConnectAccounts/vue/src/Configure/ConfigureConnection.less";
         } else {
