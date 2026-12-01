@@ -1,5 +1,8 @@
 ## Changelog
 
+# 5.2.5
+- Fixed PHP 8.4 deprecation notices in the plugin's own code
+
 # 5.2.4 - 2026-09-14
 - Fixed imports stalling once they reached the oldest available date, without importing recent data
 
