@@ -10,12 +10,17 @@
 namespace Piwik\Plugins\GoogleAnalyticsImporter\tests\Integration;
 
 use Piwik\ArchiveProcessor\Parameters;
+use Matomo\Dependencies\GoogleAnalyticsImporter\Google\Client;
+use Piwik\Config;
+use Piwik\Container\StaticContainer;
 use Piwik\Option;
 use Piwik\Period\Factory;
 use Piwik\Plugin\Manager;
+use Piwik\Plugins\GoogleAnalyticsImporter\Google\Authorization;
 use Piwik\Plugins\GoogleAnalyticsImporter\GoogleAnalyticsImporter;
 use Piwik\Plugins\GoogleAnalyticsImporter\ImportStatus;
 use Piwik\Segment;
+use Piwik\SettingsPiwik;
 use Piwik\Site;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
@@ -90,6 +95,59 @@ class GoogleAnalyticsImporterTest extends IntegrationTestCase
         parent::configureFixture($fixture);
         $fixture->createSuperUser = \true;
     }
+    /**
+     * @dataProvider getRequestUrisForOAuthClientValues
+     */
+    public function testGetConfigureConnectPropsProvidesOAuthClientValuesForTheCurrentHost(string $requestUri)
+    {
+        $serverBackup = $_SERVER;
+        $getBackup = $_GET;
+        $generalConfig = Config::getInstance()->General;
+        $generalBackup = $generalConfig;
+        $generalConfig['trusted_hosts'] = ['analytics.example.com'];
+        $generalConfig['disable_tracking_matomo_app_links'] = 0;
+        Config::getInstance()->General = $generalConfig;
+        $_SERVER['HTTP_HOST'] = 'analytics.example.com';
+        $_SERVER['HTTPS'] = 'on';
+        $_SERVER['REQUEST_URI'] = $requestUri;
+        $_GET['module'] = 'GoogleAnalyticsImporter';
+        $_GET['action'] = 'index';
+        $_SERVER['SCRIPT_NAME'] = '/matomo/index.php';
+        // a different host, so only the displayed URI itself can satisfy the redirect URI check
+        Option::set(SettingsPiwik::OPTION_PIWIK_URL, 'https://other.example.org/');
+
+        try {
+            $props = GoogleAnalyticsImporter::getConfigureConnectProps('nonce');
+
+            $authorization = StaticContainer::get(Authorization::class);
+            $authorization->saveConfig(json_encode(['web' => [
+                'client_id' => 'id',
+                'client_secret' => 'secret',
+                'redirect_uris' => [$props['authorizedRedirectUrl']],
+            ]]));
+            $client = new Client();
+            $authorization->configureClient($client);
+        } finally {
+            $_SERVER = $serverBackup;
+            $_GET = $getBackup;
+            Config::getInstance()->General = $generalBackup;
+        }
+
+        $this->assertSame($props['authorizedRedirectUrl'], $client->getRedirectUri());
+        $this->assertSame('https://analytics.example.com', $props['authorizedJsOrigin']);
+        $this->assertSame('https://analytics.example.com/matomo/index.php?module=GoogleAnalyticsImporter&action=processAuthCode', $props['authorizedRedirectUrl']);
+        $this->assertStringStartsWith('https://matomo.org/faq/general/set-up-google-analytics-import/?', $props['faqUrl']);
+        $this->assertStringEndsWith('#create-the-google-oauth-client-config', $props['faqUrl']);
+    }
+
+    public static function getRequestUrisForOAuthClientValues(): array
+    {
+        return [
+            'with index.php' => ['/matomo/index.php?module=GoogleAnalyticsImporter&action=index'],
+            'without index.php' => ['/matomo/?module=GoogleAnalyticsImporter&action=index'],
+        ];
+    }
+
     /**
      * @return GoogleAnalyticsImporter
      */

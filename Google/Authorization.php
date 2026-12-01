@@ -153,7 +153,7 @@ class Authorization
         ) {
             $uri = $this->getValidUri($clientConfig['web']['redirect_uris']);
             if (empty($uri)) {
-                throw new \Exception(Piwik::translate('GoogleAnalyticsImporter_InvalidRedirectUriInClientConfiguration', array($expectedUri)));
+                throw new \Exception(Piwik::translate('GoogleAnalyticsImporter_InvalidRedirectUriInClientConfiguration', [self::getRedirectUriForCurrentUrl()]));
             }
             $client->setRedirectUri($uri);
         }
@@ -188,12 +188,25 @@ class Authorization
             $settingURL .= 'index.php';
         }
         $validUriFallback = $settingURL . '?module=GoogleAnalyticsImporter&action=processAuthCode'; // Some MWP installs was not working as expected when using Url::getCurrentUrlWithoutQueryString()
+        $displayedUri = self::getRedirectUriForCurrentUrl();
         foreach ($uris as $uri) {
-            if (stripos($uri, $validUri) !== \false || stripos($uri, $validUriFallback) !== \false) {
+            if (
+                stripos($uri, $validUri) !== \false
+                || stripos($uri, $validUriFallback) !== \false
+                || stripos($uri, $displayedUri) !== \false
+            ) {
                 return $uri;
             }
         }
         return \false;
+    }
+
+    /**
+     * The redirect URI the configuration screen asks users to register, which getValidUri() always accepts.
+     */
+    public static function getRedirectUriForCurrentUrl(): string
+    {
+        return Url::getCurrentUrlWithoutFileName() . 'index.php?module=GoogleAnalyticsImporter&action=processAuthCode';
     }
 
     private function isMiscCron()

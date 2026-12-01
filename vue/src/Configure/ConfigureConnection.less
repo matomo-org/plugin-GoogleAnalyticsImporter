@@ -1,3 +1,151 @@
 .card-content div.form-group.row:last-child:not(.matomo-form-field) {
   margin-bottom: 0;
 }
+
+.gaImporterConfigureConnection__card {
+  display: flex;
+  align-items: flex-start;
+  border: 1px solid @theme-color-border;
+  border-radius: 6px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+
+.gaImporterConfigureConnection__number {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  line-height: 28px;
+  text-align: center;
+  border-radius: 50%;
+  background: @theme-color-success;
+  color: @theme-color-background-base;
+  font-weight: bold;
+  margin-right: 16px;
+}
+
+.gaImporterConfigureConnection__body {
+  flex: auto;
+  min-width: 0;
+}
+
+.gaImporterConfigureConnection__title {
+  margin: 2px 0 8px;
+  font-weight: bold;
+}
+
+.gaImporterConfigureConnection__text {
+  margin: 0 0 12px;
+}
+
+.gaImporterConfigureConnection__action {
+  margin-top: 4px;
+}
+
+.gaImporterConfigureConnection__configList {
+  border: 1px solid @theme-color-border;
+  border-radius: 6px;
+  padding: 4px 16px;
+  margin-bottom: 14px;
+}
+
+.gaImporterConfigureConnection__configRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 10px 32px 10px 0;
+}
+
+.gaImporterConfigureConnection__configLabel {
+  flex: none;
+  color: @theme-color-text-light;
+  margin-right: 16px;
+}
+
+.gaImporterConfigureConnection__configValue {
+  flex: auto;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: @theme-color-text-light;
+  text-align: right;
+  white-space: normal;
+  word-break: break-all;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+// CoreHome's v-copy-to-clipboard inserts the elements below next to the <pre>. They are restyled
+// only inside these rows, so the copy icon sits at the row's right edge instead of the default
+// floating button.
+.gaImporterConfigureConnection__configRow .copyToClipboardPositionDiv {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+}
+
+// The directive restores the copy icon after the check mark on the button's second transitionend,
+// so hover and focus both have to run a transition (focus covers keyboard use); core's max-width
+// one is switched off here.
+.gaImporterConfigureConnection__configRow .copyToClipboardButton,
+.gaImporterConfigureConnection__configRow .copyToClipboardButton:hover,
+.gaImporterConfigureConnection__configRow .copyToClipboardButton:focus {
+  position: static;
+  float: none;
+  min-width: 0;
+  max-width: none;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  background: none;
+  border: none;
+  border-radius: 0;
+  opacity: 0.8;
+  transition: opacity 0.1s;
+}
+
+.gaImporterConfigureConnection__configRow .copyToClipboardButton:hover,
+.gaImporterConfigureConnection__configRow .copyToClipboardButton:focus {
+  opacity: 1;
+}
+
+// visually hidden but still the button's accessible name
+.gaImporterConfigureConnection__configRow .copyToClipboardButton .copyToClipboardSpan {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+// shown for a moment by the directive's inline style after a copy
+.gaImporterConfigureConnection__configRow .copyToClipboardCopiedDiv {
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  float: none;
+  margin: 0 8px 0 0;
+  white-space: nowrap;
+  border: 1px solid @theme-color-border;
+  background: @theme-color-background-base;
+}
+
+.gaImporterConfigureConnection__configRow .copyToClipboardIcon,
+.gaImporterConfigureConnection__configRow .copyToClipboardIconCheck {
+  float: none;
+  display: block;
+  margin: 0;
+  width: auto;
+  font-size: 1.3em;
+  color: @theme-color-text-light;
+  cursor: pointer;
+}

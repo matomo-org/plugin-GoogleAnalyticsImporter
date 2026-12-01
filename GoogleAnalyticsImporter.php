@@ -228,8 +228,15 @@ class GoogleAnalyticsImporter extends \Piwik\Plugin
         $translationKeys[] = 'GoogleAnalyticsImporter_ConfigureImportNotificationMessage';
         $translationKeys[] = 'GoogleAnalyticsImporter_ConfigureTheImporterHelp';
         $translationKeys[] = 'GoogleAnalyticsImporter_ConfigureTheImporterLabel1';
-        $translationKeys[] = 'GoogleAnalyticsImporter_ConfigureTheImporterLabel2';
-        $translationKeys[] = 'GoogleAnalyticsImporter_ConfigureTheImporterLabel3';
+        $translationKeys[] = 'GoogleAnalyticsImporter_AdvancedStep1Title';
+        $translationKeys[] = 'GoogleAnalyticsImporter_AdvancedStep1Desc';
+        $translationKeys[] = 'GoogleAnalyticsImporter_AdvancedStep2Title';
+        $translationKeys[] = 'GoogleAnalyticsImporter_AdvancedStep2Desc';
+        $translationKeys[] = 'GoogleAnalyticsImporter_AdvancedStep3Title';
+        $translationKeys[] = 'GoogleAnalyticsImporter_AdvancedStep3Desc';
+        $translationKeys[] = 'GoogleAnalyticsImporter_GoogleAuthorizedJavaScriptOrigin';
+        $translationKeys[] = 'GoogleAnalyticsImporter_GoogleAuthorizedRedirectUri';
+        $translationKeys[] = 'GoogleAnalyticsImporter_StepByStepInstructions';
         $translationKeys[] = 'General_Upload';
         $translationKeys[] = 'GoogleAnalyticsImporter_Uploading';
         $translationKeys[] = 'GoogleAnalyticsImporter_FutureDateHelp';
@@ -475,6 +482,7 @@ class GoogleAnalyticsImporter extends \Piwik\Plugin
         if ($idSite < 1) {
             $idSite = StaticContainer::get(UserPreferences::class)->getDefaultWebsiteId();
         }
-        return ['isConnectAccountsActivated' => $isConnectAccountsActivated, 'primaryText' => Piwik::translate('GoogleAnalyticsImporter_ConfigureTheImporterLabel1'), 'radioOptions' => !$isConnectAccountsActivated ? [] : ['connectAccounts' => Piwik::translate('ConnectAccounts_OptionQuickConnectWithGa'), 'manual' => Piwik::translate('ConnectAccounts_OptionAdvancedConnectWithGa')], 'googleAuthUrl' => $googleAuthUrl, 'manualConfigText' => Piwik::translate('GoogleAnalyticsImporter_ConfigureTheImporterLabel2') . '<br />' . Piwik::translate('GoogleAnalyticsImporter_ConfigureTheImporterLabel3', ['<a href="' . Url::addCampaignParametersToMatomoLink('https://matomo.org/faq/general/set-up-google-analytics-import/') . '" rel="noreferrer noopener" target="_blank">', '</a>']), 'manualConfigNonce' => $nonce, 'manualActionUrl' => Url::getCurrentUrlWithoutQueryString() . '?' . Http::buildQuery(['module' => 'GoogleAnalyticsImporter', 'action' => 'configureClient', 'idSite' => $idSite]), 'connectAccountsUrl' => $googleAuthUrl, 'connectAccountsBtnText' => Piwik::translate('ConnectAccounts_ConnectWithGoogleText'), 'additionalHelpText' => $additionalHelpText];
+        // the anchor is appended after the campaign parameters, which would otherwise land inside the fragment
+        return ['isConnectAccountsActivated' => $isConnectAccountsActivated, 'primaryText' => Piwik::translate('GoogleAnalyticsImporter_ConfigureTheImporterLabel1'), 'radioOptions' => !$isConnectAccountsActivated ? [] : ['connectAccounts' => Piwik::translate('ConnectAccounts_OptionQuickConnectWithGa'), 'manual' => Piwik::translate('ConnectAccounts_OptionAdvancedConnectWithGa')], 'googleAuthUrl' => $googleAuthUrl, 'manualConfigText' => Piwik::translate('GoogleAnalyticsImporter_ConfigureTheImporterLabel2') . '<br />' . Piwik::translate('GoogleAnalyticsImporter_ConfigureTheImporterLabel3', ['<a href="' . Url::addCampaignParametersToMatomoLink('https://matomo.org/faq/general/set-up-google-analytics-import/') . '" rel="noreferrer noopener" target="_blank">', '</a>']), 'manualConfigNonce' => $nonce, 'manualActionUrl' => Url::getCurrentUrlWithoutQueryString() . '?' . Http::buildQuery(['module' => 'GoogleAnalyticsImporter', 'action' => 'configureClient', 'idSite' => $idSite]), 'connectAccountsUrl' => $googleAuthUrl, 'connectAccountsBtnText' => Piwik::translate('ConnectAccounts_ConnectWithGoogleText'), 'additionalHelpText' => $additionalHelpText, 'authorizedJsOrigin' => Url::getCurrentScheme() . '://' . Url::getCurrentHost(), 'authorizedRedirectUrl' => Authorization::getRedirectUriForCurrentUrl(), 'faqUrl' => Url::addCampaignParametersToMatomoLink('https://matomo.org/faq/general/set-up-google-analytics-import/') . '#create-the-google-oauth-client-config'];
     }
 }

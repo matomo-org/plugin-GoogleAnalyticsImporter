@@ -26,7 +26,10 @@
         :forward-to-auth-nonce="forwardToAuthNonce"
         :is-configured="isConfigured"
         :strategy-to-use="strategyToUse"
-        :additional-help-text="configConnectProps.additionalHelpText"/>
+        :additional-help-text="configConnectProps.additionalHelpText"
+        :authorized-js-origin="configConnectProps.authorizedJsOrigin"
+        :authorized-redirect-url="configConnectProps.authorizedRedirectUrl"
+        :faq-url="configConnectProps.faqUrl"/>
     </ContentBlock>
     <template v-else>
       <component
@@ -51,7 +54,10 @@
         :forward-to-auth-nonce="forwardToAuthNonce"
         :is-configured="isConfigured"
         :strategy-to-use="strategyToUse"
-        :additional-help-text="configConnectProps.additionalHelpText"/>
+        :additional-help-text="configConnectProps.additionalHelpText"
+        :authorized-js-origin="configConnectProps.authorizedJsOrigin"
+        :authorized-redirect-url="configConnectProps.authorizedRedirectUrl"
+        :faq-url="configConnectProps.faqUrl"/>
     </template>
   </template>
 </template>
@@ -87,6 +93,9 @@ export interface ConfigureConnectionProps {
   strategy: string;
   connectedWith: string;
   additionalHelpText: string;
+  authorizedJsOrigin: string;
+  authorizedRedirectUrl: string;
+  faqUrl: string;
 }
 export default defineComponent({
   props: {

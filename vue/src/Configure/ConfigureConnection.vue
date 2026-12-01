@@ -5,74 +5,146 @@
 -->
 
 <template>
-  <div class="form-group row" v-if="!isNoDataPage">
-    <div class="col s12 m12">
-      <p>{{ translate('GoogleAnalyticsImporter_ConfigureTheImporterLabel1') }}</p>
-      <p>
-        {{ translate('GoogleAnalyticsImporter_ConfigureTheImporterLabel2') }}&nbsp;
-        <span v-html="$sanitize(setupGoogleAnalyticsImportFaq)"></span>
-      </p>
+  <div class="gaImporterConfigureConnection" v-if="!isNoDataPage">
+    <div class="form-group row">
+      <div class="col s12">
+        <p>{{ translate('GoogleAnalyticsImporter_ConfigureTheImporterLabel1') }}</p>
+      </div>
+    </div>
+
+    <div class="gaImporterConfigureConnection__card">
+      <div class="gaImporterConfigureConnection__number">1</div>
+      <div class="gaImporterConfigureConnection__body">
+        <h4 class="gaImporterConfigureConnection__title">
+          {{ translate('GoogleAnalyticsImporter_AdvancedStep1Title') }}
+        </h4>
+        <p class="gaImporterConfigureConnection__text">
+          {{ translate('GoogleAnalyticsImporter_AdvancedStep1Desc') }}
+        </p>
+
+        <div class="gaImporterConfigureConnection__configList">
+          <div class="gaImporterConfigureConnection__configRow">
+            <span class="gaImporterConfigureConnection__configLabel">
+              {{ translate('GoogleAnalyticsImporter_GoogleAuthorizedJavaScriptOrigin') }}
+            </span>
+            <pre
+              v-copy-to-clipboard="{}"
+              class="gaImporterConfigureConnection__configValue"
+            >{{ authorizedJsOrigin }}</pre>
+          </div>
+          <div class="gaImporterConfigureConnection__configRow">
+            <span class="gaImporterConfigureConnection__configLabel">
+              {{ translate('GoogleAnalyticsImporter_GoogleAuthorizedRedirectUri') }}
+            </span>
+            <pre
+              v-copy-to-clipboard="{}"
+              class="gaImporterConfigureConnection__configValue"
+            >{{ authorizedRedirectUrl }}</pre>
+          </div>
+        </div>
+
+        <a class="btn gaImporterConfigureConnection__action" :href="faqUrl" target="_blank"
+           rel="noreferrer noopener">
+          {{ translate('GoogleAnalyticsImporter_StepByStepInstructions') }}
+        </a>
+      </div>
+    </div>
+
+    <div class="gaImporterConfigureConnection__card">
+      <div class="gaImporterConfigureConnection__number">2</div>
+      <div class="gaImporterConfigureConnection__body">
+        <h4 class="gaImporterConfigureConnection__title">
+          {{ translate('GoogleAnalyticsImporter_AdvancedStep2Title') }}
+        </h4>
+        <p class="gaImporterConfigureConnection__text" v-html="$sanitize(advancedStep2Desc)"></p>
+      </div>
+    </div>
+
+    <div class="gaImporterConfigureConnection__card">
+      <div class="gaImporterConfigureConnection__number">3</div>
+      <div class="gaImporterConfigureConnection__body">
+        <h4 class="gaImporterConfigureConnection__title">
+          {{ translate('GoogleAnalyticsImporter_AdvancedStep3Title') }}
+        </h4>
+        <p class="gaImporterConfigureConnection__text">
+          {{ translate('GoogleAnalyticsImporter_AdvancedStep3Desc') }}
+        </p>
+
+        <form id="configFileUploadForm" :action="manualActionUrl" method="POST"
+              enctype="multipart/form-data">
+          <input type="file" id="clientfile" name="clientfile" accept=".json"
+                 v-on:change="processFileChange" style="display:none"/>
+
+          <input type="hidden" name="config_nonce" :value="manualConfigNonce" />
+
+          <button type="button" class="btn advance-upload-button gaImporterConfigureConnection__action"
+                  @click="selectConfigFile()" :disabled="isUploadButtonDisabled">
+            <span v-show="!isUploadButtonDisabled">
+              <span class="icon-upload"></span> {{ translate('General_Upload') }}</span>
+            <span v-show="isUploadButtonDisabled">
+              <span class="icon-upload"></span>
+              {{ translate('GoogleAnalyticsImporter_Uploading') }}
+            </span>
+          </button>
+        </form>
+      </div>
     </div>
   </div>
-  <li v-if="isNoDataPage" v-html="$sanitize(getAdvanceConnectStep01Text)"></li>
-  <component :is="isNoDataPage ? 'li' : 'div'">
-  <span v-if="isNoDataPage"
-      v-text="translate('GoogleAnalyticsImporter_GAImportNoDataScreenStep02')">
-  </span>
-  <div class="form-group row">
-    <div :class="getClass">
-      <form id="configFileUploadForm" :action="manualActionUrl" method="POST"
-            enctype="multipart/form-data">
-        <input type="file" id="clientfile" name="clientfile" accept=".json"
-               v-on:change="processFileChange" style="display:none"/>
+  <template v-else>
+    <li v-html="$sanitize(getAdvanceConnectStep01Text)"></li>
+    <li>
+      <span v-text="translate('GoogleAnalyticsImporter_GAImportNoDataScreenStep02')"></span>
+      <div class="form-group row">
+        <div class="col s12 p-half-point">
+          <form id="configFileUploadForm" :action="manualActionUrl" method="POST"
+                enctype="multipart/form-data">
+            <input type="file" id="clientfile" name="clientfile" accept=".json"
+                   v-on:change="processFileChange" style="display:none"/>
 
-        <input type="hidden" name="isNoDataPage" value="1" v-if="isNoDataPage" />
-        <input type="hidden" name="config_nonce" :value="manualConfigNonce" />
+            <input type="hidden" name="isNoDataPage" value="1" />
+            <input type="hidden" name="config_nonce" :value="manualConfigNonce" />
 
-        <button type="button" class="btn advance-upload-button" @click="selectConfigFile()"
-                :disabled="isUploadButtonDisabled">
-          <span v-show="!isUploadButtonDisabled">
-            <span class="icon-upload"></span> {{ translate('General_Upload') }}</span>
-          <span v-show="isUploadButtonDisabled">
-            <span class="icon-upload"></span> {{ translate('GoogleAnalyticsImporter_Uploading') }}
-          </span>
-        </button>
-        <span class="system-success connected-message-successful"
-              v-if="isNoDataPage && hasClientConfiguration">
+            <button type="button" class="btn advance-upload-button" @click="selectConfigFile()"
+                    :disabled="isUploadButtonDisabled">
+              <span v-show="!isUploadButtonDisabled">
+                <span class="icon-upload"></span> {{ translate('General_Upload') }}</span>
+              <span v-show="isUploadButtonDisabled">
+                <span class="icon-upload"></span>
+                {{ translate('GoogleAnalyticsImporter_Uploading') }}
+              </span>
+            </button>
+            <span class="system-success connected-message-successful"
+                  v-if="hasClientConfiguration">
               <span class="icon-ok"></span>
               {{ translate('GoogleAnalyticsImporter_UploadSuccessful') }}
+            </span>
+          </form>
+        </div>
+      </div>
+    </li>
+    <li>
+      <span v-html="$sanitize(getAdvanceConnectStep03Text)"></span>
+      <div class="complete-note-warning"
+           v-html="$sanitize(getOauthCompleteWarningMessage)"></div>
+      <form target="_blank" method="post" :action="authorizeUrl">
+        <input type="hidden" name="auth_nonce" :value="forwardToAuthNonce" />
+        <button :disabled="hasClientConfiguration === false"
+                v-text="getAuthorizeText"
+                type="submit" class="btn btn-forward-to-Oauth">
+        </button>
+        <span class="system-success connected-message-successful"
+              v-if="hasClientConfiguration && isConfigured">
+          <span class="icon-ok"></span>
+          {{ translate('GoogleAnalyticsImporter_AccountsConnectedSuccessfully') }}
         </span>
       </form>
-    </div>
-  </div>
-  </component>
-  <li v-if="isNoDataPage">
-    <span v-html="$sanitize(getAdvanceConnectStep03Text)"></span>
-    <div class="complete-note-warning"
-         v-html="$sanitize(getOauthCompleteWarningMessage)"></div>
-    <form target="_blank" method="post" :action="authorizeUrl">
-      <input type="hidden" name="auth_nonce" :value="forwardToAuthNonce" />
-      <button :disabled="hasClientConfiguration === false"
-              v-text="getAuthorizeText"
-              type="submit" class="btn btn-forward-to-Oauth">
-      </button>
-      <span class="system-success connected-message-successful"
-            v-if="isNoDataPage
-                  && hasClientConfiguration && isConfigured">
-            <span class="icon-ok"></span>
-            {{ translate('GoogleAnalyticsImporter_AccountsConnectedSuccessfully') }}
-          </span>
-    </form>
-  </li>
-  <li v-if="isNoDataPage" v-html="$sanitize(getAdvanceConnectStep04Text)"></li>
-  <li v-if="isNoDataPage"
-      v-text="translate('GoogleAnalyticsImporter_GAImportNoDataScreenStep06GA4')">
-  </li>
-  <li v-if="isNoDataPage" v-html="$sanitize(getAdvanceConnectStep07Text)"></li>
-  <li v-if="isNoDataPage" v-html="$sanitize(getAdvanceConnectStep08Text)"></li>
-  <li v-if="isNoDataPage"
-      v-text="translate('GoogleAnalyticsImporter_GAImportNoDataScreenStep09')">
-  </li>
+    </li>
+    <li v-html="$sanitize(getAdvanceConnectStep04Text)"></li>
+    <li v-text="translate('GoogleAnalyticsImporter_GAImportNoDataScreenStep06GA4')"></li>
+    <li v-html="$sanitize(getAdvanceConnectStep07Text)"></li>
+    <li v-html="$sanitize(getAdvanceConnectStep08Text)"></li>
+    <li v-text="translate('GoogleAnalyticsImporter_GAImportNoDataScreenStep09')"></li>
+  </template>
 </template>
 
 <script lang="ts">
@@ -80,9 +152,13 @@ import { defineComponent } from 'vue';
 import {
   translate,
   externalLink,
+  CopyToClipboard,
 } from 'CoreHome';
 
 export default defineComponent({
+  directives: {
+    CopyToClipboard,
+  },
   data() {
     return {
       isSelectingFile: false,
@@ -107,6 +183,9 @@ export default defineComponent({
     authorizeUrl: String,
     forwardToAuthNonce: String,
     isConfigured: Boolean,
+    authorizedJsOrigin: String,
+    authorizedRedirectUrl: String,
+    faqUrl: String,
   },
   methods: {
     selectConfigFile() {
@@ -138,11 +217,11 @@ export default defineComponent({
     },
   },
   computed: {
-    setupGoogleAnalyticsImportFaq() {
+    advancedStep2Desc() {
       return translate(
-        'GoogleAnalyticsImporter_ConfigureTheImporterLabel3',
-        externalLink('https://matomo.org/faq/general/set-up-google-analytics-import/'),
-        '</a>',
+        'GoogleAnalyticsImporter_AdvancedStep2Desc',
+        '<strong>',
+        '</strong>',
       );
     },
     isUploadButtonDisabled() {
@@ -196,15 +275,6 @@ export default defineComponent({
         '<strong>',
         '</strong>',
       );
-    },
-    getClass() {
-      let classes = 'col s12';
-      if (this.isNoDataPage) {
-        classes += ' p-half-point';
-      } else {
-        classes += ' m6';
-      }
-      return classes;
     },
     getAuthorizeText() {
       if (this.isConfigured) {
