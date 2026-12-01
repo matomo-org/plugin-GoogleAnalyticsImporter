@@ -159,6 +159,8 @@ export default defineComponent({
   directives: {
     CopyToClipboard,
   },
+  // CommonConnect passes every connect prop, including ones only ConnectAccounts' override uses
+  inheritAttrs: false,
   data() {
     return {
       isSelectingFile: false,

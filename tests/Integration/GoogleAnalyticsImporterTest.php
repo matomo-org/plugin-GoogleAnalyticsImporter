@@ -113,7 +113,7 @@ class GoogleAnalyticsImporterTest extends IntegrationTestCase
         $_GET['module'] = 'GoogleAnalyticsImporter';
         $_GET['action'] = 'index';
         $_SERVER['SCRIPT_NAME'] = '/matomo/index.php';
-        // a different host, so only the displayed URI itself can satisfy the redirect URI check
+        // a different host, so the piwik_url fallback cannot satisfy the redirect URI check
         Option::set(SettingsPiwik::OPTION_PIWIK_URL, 'https://other.example.org/');
 
         try {
