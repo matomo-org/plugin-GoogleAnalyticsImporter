@@ -15,6 +15,7 @@ use Piwik\Plugins\GoogleAnalyticsImporter\ImporterGA4;
 use Piwik\Plugins\GoogleAnalyticsImporter\ImportStatus;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
+use Piwik\Version;
 
 require_once PIWIK_INCLUDE_PATH . '/plugins/GoogleAnalyticsImporter/vendor/autoload.php';
 /**
@@ -108,7 +109,20 @@ class ImporterTestGA4 extends IntegrationTestCase
         $goals = \Piwik\Plugins\Goals\API::getInstance()->getGoals($idSite);
         $this->assertEquals([['idgoal' => '1', 'idsite' => '1', 'name' => 'abc', 'description' => '(imported from Google Analytics(GA4), original id = 345678910)', 'match_attribute' => 'event_name', 'pattern' => 'abc', 'pattern_type' => 'exact', 'case_sensitive' => '0', 'allow_multiple' => '0', 'revenue' => '0', 'deleted' => '0', 'event_value_as_revenue' => '0']], array_values($goals));
         $customDimensions = \Piwik\Plugins\CustomDimensions\API::getInstance()->getConfiguredCustomDimensions($idSite);
-        $this->assertEquals([['idcustomdimension' => '1', 'idsite' => '1', 'name' => 'cdim 1', 'index' => '1', 'scope' => 'action', 'active' => \true, 'extractions' => [], 'case_sensitive' => \true], ['idcustomdimension' => '3', 'idsite' => '1', 'name' => 'cdim 3', 'index' => '2', 'scope' => 'action', 'active' => \true, 'extractions' => [], 'case_sensitive' => \true], ['idcustomdimension' => '2', 'idsite' => '1', 'name' => 'cdim 2', 'index' => '1', 'scope' => 'visit', 'active' => \true, 'extractions' => [], 'case_sensitive' => \true]], $customDimensions);
+        // Matomo 5.11 started ordering custom dimensions by id
+        usort($customDimensions, function ($a, $b) {
+            return $a['idcustomdimension'] <=> $b['idcustomdimension'];
+        });
+        $expectedCustomDimensions = [['idcustomdimension' => '1', 'idsite' => '1', 'name' => 'cdim 1', 'index' => '1', 'scope' => 'action', 'active' => \true, 'extractions' => [], 'case_sensitive' => \true], ['idcustomdimension' => '2', 'idsite' => '1', 'name' => 'cdim 2', 'index' => '1', 'scope' => 'visit', 'active' => \true, 'extractions' => [], 'case_sensitive' => \true], ['idcustomdimension' => '3', 'idsite' => '1', 'name' => 'cdim 3', 'index' => '2', 'scope' => 'action', 'active' => \true, 'extractions' => [], 'case_sensitive' => \true]];
+
+        if (version_compare(Version::VERSION, '5.11.0-b1') >= 0) {
+            foreach ($expectedCustomDimensions as &$dimension) {
+                $dimension['description'] = '';
+            }
+            unset($dimension);
+        }
+
+        $this->assertEquals($expectedCustomDimensions, $customDimensions);
     }
 }
 class MockGoogleServiceAnalytics extends \Matomo\Dependencies\GoogleAnalyticsImporter\Google\Analytics\Admin\V1alpha\AnalyticsAdminServiceClient
