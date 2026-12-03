@@ -1,8 +1,23 @@
 {
     "GoogleAnalyticsImporter": {
         "Actions": "Műveletek",
+        "AdminMenuTitle": "Google Analytics-importálás",
+        "Authorize": "Engedélyezés",
+        "ClientConfigSuccessfullyUpdated": "Sikeresen feltöltötte a klienskonfiguráció adatait! Már csak engedélyeznie kell a Matomo számára a Google Analytics-adatok megtekintését. Kattintson az alábbi gombra:",
+        "ConfigurationFile": "Konfigurációs fájl",
+        "ConfigurationText": "Konfiguráció szövege",
+        "ConfigureClientDesc1": "A Google Analytics-adatok importálásához a Matomónak hozzá kell férnie ezekhez az adatokhoz.",
+        "ConfigureClientDesc2": "%1$sElsőként kövesse az OAuth-kliens konfigurációjának beszerzésére vonatkozó utasításainkat.%2$s Ezután töltse fel ezt a klienskonfigurációt, vagy illessze be az alábbi mezőbe.",
+        "ConfigureTheImporter": "Az importáló konfigurálása",
+        "ImporterHelp1": "A Google Analytics Importer használatához először be kell állítania az OAuth-kliens konfigurációját a Google API Console-ban.",
+        "ImporterHelp2": "Az ehhez és a bővítmény beállításához tartozó, lépésről lépésre követhető útmutatóért %1$skattintson ide.%2$s",
+        "ImporterIsConfigured": "Az importáló konfigurálva van, és a parancssorból megkezdheti az adatok importálását.",
+        "InvalidClientJson": "Érvénytelen JSON a hitelesítőadat-fájlban; próbálja újra letölteni a fájlt a Google API Console-ból.",
         "IsMobileApp": "Mobil alkalmazás",
+        "MissingClientConfiguration": "Hiányzó vagy érvénytelen klienskonfiguráció; töltse fel újra.",
         "Optional": "Opcionális",
+        "ReAuthorize": "Újbóli engedélyezés",
+        "SettingUp": "Beállítás",
         "Status": "Állapot",
         "StatusErroredName": "Hiba"
     }
