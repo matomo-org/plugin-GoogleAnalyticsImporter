@@ -109,6 +109,7 @@
         "OauthFailedMessage": "Chúng tôi gặp sự cố trong quá trình cấp quyền để nhập báo cáo GA của bạn. Để thử lại, hãy nhấp nút bên dưới. Nếu sự cố tiếp diễn, hãy liên hệ nhóm hỗ trợ. Họ sẽ giúp bạn giải quyết sự cố và nhập dữ liệu GA lịch sử.",
         "Optional": "Tùy chọn",
         "PendingGAImportReportNotificationNoData": "Chúng tôi vẫn đang nhập dữ liệu từ Google Analytics nhưng bạn có thể xem dữ liệu gần đây nhất. Bạn sẽ có thể xem tất cả dữ liệu trong vài ngày tới.",
+        "PendingGAImportReportNotificationSomeData": "Chúng tôi vẫn đang nhập dữ liệu từ Google Analytics nhưng bạn có thể xem dữ liệu gần đây nhất. Cho đến nay, dữ liệu đến hết %1$s đã được nhập. Bạn có thể xem dữ liệu đã nhập kể từ ngày này.",
         "PhpExecutableMissing": "Matomo không tìm thấy tệp thực thi PHP. Google Analytics Importer gọi PHP từ dòng lệnh để nhập dữ liệu. Tệp thực thi này phải tồn tại và có thể truy cập từ PHP để trình nhập hoạt động.",
         "PropertyId": "ID thuộc tính Google Analytics",
         "PropertyIdGA4": "ID thuộc tính GA4",
