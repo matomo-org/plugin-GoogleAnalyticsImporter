@@ -35,7 +35,7 @@ class MessageAwareExporter extends Exporter
     public function shortenedExport($value)
     {
         if (\is_object($value) && $value instanceof Message) {
-            return \sprintf('%s Object (%s)', \get_class($value), \spl_object_hash($value));
+            return \sprintf('%s Object (%s)', \get_class($value), \spl_object_id($value));
         }
         return parent::shortenedExport($value);
     }

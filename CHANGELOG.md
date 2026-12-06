@@ -4,6 +4,7 @@
 
 - Added step-by-step instructions for setting up the Google OAuth client configuration
 - Updated translations
+- Updated dependencies
 
 # 6.0.10 - 2026-11-30
 

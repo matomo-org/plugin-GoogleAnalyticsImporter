@@ -114,7 +114,7 @@ class MockBidiStreamingCall extends Grpc\BidiStreamingCall
         if ($this->writesDone) {
             throw new ApiException('Cannot call write() after writesDone()', \Grpc\STATUS_INTERNAL, null);
         }
-        if (is_a($request, 'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Google\\Protobuf\\Internal\\Message')) {
+        if ($request instanceof Message) {
             /** @var Message $newRequest */
             $newRequest = new $request();
             $newRequest->mergeFromString($request->serializeToString());
