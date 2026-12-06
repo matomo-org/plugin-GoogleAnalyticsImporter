@@ -163,6 +163,7 @@ class CredentialsWrapper implements HeaderCredentialsInterface, ProjectIdProvide
         if ($this->credentialsFetcher instanceof FetchAuthTokenCache && !$this->credentialsFetcher->getFetcher() instanceof ProjectIdProviderInterface) {
             return null;
         }
+        $this->checkUniverseDomain();
         if ($this->credentialsFetcher instanceof ProjectIdProviderInterface) {
             return $this->credentialsFetcher->getProjectId($httpHandler);
         }

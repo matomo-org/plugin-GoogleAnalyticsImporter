@@ -364,6 +364,11 @@ class StreamHandler
             throw new \InvalidArgumentException('Microsoft NTLM authentication only supported with curl handler');
         }
         $uri = $this->resolveHost($request, $options);
+        // PHP before 7.3.16 and 7.4.4 can miss the header and add the URI
+        // credentials too.
+        if ($request->getHeader('Authorization') !== [] && !isset($options['stream_context']['http']['header'])) {
+            $uri = $uri->withUserInfo('');
+        }
         $contextResource = $this->createResource(static function () use($context, $params) {
             return \stream_context_create($context, $params);
         });
@@ -717,11 +722,12 @@ class StreamHandler
         if (($managed !== [] || $parsed['auth']) && !isset($options['http']['header'])) {
             $options['http']['header'] = '';
         }
+        // PHP only strips this line from a tunneled request if it is first.
         if ($managed !== []) {
-            $options['http']['header'] .= "\r\nProxy-Authorization: {$managed[0]}";
+            $options['http']['header'] = "Proxy-Authorization: {$managed[0]}\r\n" . $options['http']['header'];
             return \true;
         } elseif ($parsed['auth']) {
-            $options['http']['header'] .= "\r\nProxy-Authorization: {$parsed['auth']}";
+            $options['http']['header'] = "Proxy-Authorization: {$parsed['auth']}\r\n" . $options['http']['header'];
             return \true;
         }
         return \false;

@@ -58,6 +58,10 @@ class ServiceAccountJwtAccessCredentials extends CredentialsLoader implements Ge
      */
     public $projectId;
     /**
+     * @var string
+     */
+    private string $universeDomain;
+    /**
      * Create a new ServiceAccountJwtAccessCredentials.
      *
      * @param string|array<mixed> $jsonKey JSON credential file path or JSON credentials
@@ -87,6 +91,7 @@ class ServiceAccountJwtAccessCredentials extends CredentialsLoader implements Ge
         }
         $this->auth = new OAuth2(['issuer' => $jsonKey['client_email'], 'sub' => $jsonKey['client_email'], 'signingAlgorithm' => 'RS256', 'signingKey' => $jsonKey['private_key'], 'scope' => $scope]);
         $this->projectId = $jsonKey['project_id'] ?? null;
+        $this->universeDomain = $jsonKey['universe_domain'] ?? self::DEFAULT_UNIVERSE_DOMAIN;
     }
     /**
      * Updates metadata with the authorization token.
@@ -193,6 +198,15 @@ class ServiceAccountJwtAccessCredentials extends CredentialsLoader implements Ge
     public function getQuotaProject()
     {
         return $this->quotaProject;
+    }
+    /**
+     * Get the universe domain configured in the JSON credential.
+     *
+     * @return string
+     */
+    public function getUniverseDomain() : string
+    {
+        return $this->universeDomain;
     }
     protected function getCredType() : string
     {

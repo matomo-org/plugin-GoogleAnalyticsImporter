@@ -84,7 +84,7 @@ class MockClientStreamingCall extends Grpc\ClientStreamingCall
         if ($this->waitCalled) {
             throw new ApiException('Cannot call write() after wait()', Code::INTERNAL, ApiStatus::INTERNAL);
         }
-        if (is_a($request, 'Matomo\\Dependencies\\GoogleAnalyticsImporter\\Google\\Protobuf\\Internal\\Message')) {
+        if ($request instanceof Message) {
             /** @var Message $newRequest */
             $newRequest = new $request();
             $newRequest->mergeFromString($request->serializeToString());
