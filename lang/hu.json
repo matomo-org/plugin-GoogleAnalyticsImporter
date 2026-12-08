@@ -109,6 +109,7 @@
         "OauthFailedMessage": "Hiba történt a GA-jelentések importálásához szükséges engedélyezési folyamat során. Az újbóli próbálkozáshoz kattintson az alábbi gombra. Ha a probléma továbbra is fennáll, kérjen segítséget a támogatási csapatunktól. Segítenek megoldani a problémát és importálni a korábbi GA-adatait.",
         "Optional": "Opcionális",
         "PendingGAImportReportNotificationNoData": "Az importálás a Google Analyticsből még folyamatban van, de a legfrissebb adatait már látnia kell. Néhány napon belül az összes adatát megtekintheti.",
+        "PendingGAImportReportNotificationSomeData": "Az importálás a Google Analyticsből még folyamatban van, de a legfrissebb adatoknak már láthatónak kell lenniük. Eddig a(z) %1$s dátumig importáltuk az adatokat. Az importált adatokat ettől a dátumtól kezdve láthatja.",
         "PhpExecutableMissing": "A Matomo nem találja a PHP végrehajtható fájlját. A Google Analytics Importer parancssorból hívja meg a PHP-t az adatok importálásához. Az importáló működéséhez ennek a végrehajtható fájlnak léteznie kell, és PHP-ból elérhetőnek kell lennie.",
         "PropertyId": "Google Analytics-tulajdonazonosító",
         "PropertyIdGA4": "GA4-tulajdonazonosító",
