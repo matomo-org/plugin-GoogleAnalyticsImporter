@@ -440,7 +440,7 @@ class ImporterGA4
                     break;
                 }
             }
-            $this->currentLock->reexpireLock();
+            $this->currentLock->extendLock(ImportLock::getLockTtlConfig(StaticContainer::get(Config::class)));
         }
         $archiveWriter->insertRecord(self::IS_IMPORTED_FROM_GA_NUMERIC, 1);
         $archiveWriter->finalizeArchive();
