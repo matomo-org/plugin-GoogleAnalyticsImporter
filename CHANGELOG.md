@@ -1,5 +1,8 @@
 ## Changelog
 
+# 5.2.6
+- Security improvements
+
 # 5.2.5 - 2026-12-07
 - Fixed PHP 8.4 deprecation notices in the plugin's own code
 
