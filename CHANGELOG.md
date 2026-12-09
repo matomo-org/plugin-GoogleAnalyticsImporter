@@ -2,6 +2,7 @@
 
 # 6.0.12
 
+- Security improvements
 - Updated translations
 
 # 6.0.11 - 2026-12-07
