@@ -468,9 +468,9 @@ class GoogleAnalyticsImporter extends \Piwik\Plugin
     {
         $isConnectAccountsActivated = self::isConnectAccountsPluginActivated();
         $authBaseUrl = $isConnectAccountsActivated ? "https://" . StaticContainer::get('CloudAccountsInstanceId') . '/index.php?' : '';
-        $jwt = Common::getRequestVar('state', '', 'string');
-        if (empty($jwt) && Piwik::hasUserSuperUserAccess() && $isConnectAccountsActivated) {
-            // verify an existing user by supplying a jwt too
+        $jwt = '';
+        // Always mint a fresh state rather than taking one from the request.
+        if (Piwik::hasUserSuperUserAccess() && $isConnectAccountsActivated) {
             $jwt = ConnectHelper::buildOAuthStateJwt(SettingsPiwik::getPiwikInstanceId(), ConnectAccounts::INITIATED_BY_GA);
         }
         $googleAuthUrl = '';
