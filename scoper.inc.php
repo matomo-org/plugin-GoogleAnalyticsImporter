@@ -325,6 +325,19 @@ EOF;
                 );
             }
 
+            // google/auth and php-jwt pick the installed phpseclib major at runtime from a bare namespace literal such
+            // as 'phpseclib3', which php-scoper cannot rewrite either.
+            if (
+                strpos($filePath, __DIR__ . '/vendor/google/auth/') === 0
+                || strpos($filePath, __DIR__ . '/vendor/firebase/php-jwt/') === 0
+            ) {
+                $content = str_replace(
+                    ["'\\\\phpseclib3'", "'\\phpseclib3'", "'phpseclib3'"],
+                    ["'\\\\{$escapedPrefix}\\\\phpseclib3'", "'\\\\{$escapedPrefix}\\\\phpseclib3'", "'{$escapedPrefix}\\\\phpseclib3'"],
+                    $content
+                );
+            }
+
             // Remove the newly added namespace for the bcmath functions
             if ($filePath === __DIR__ . '/vendor/phpseclib/bcmath_compat/lib/bcmath.php') {
                 $content = str_replace("namespace {$prefix};", '', $content);
