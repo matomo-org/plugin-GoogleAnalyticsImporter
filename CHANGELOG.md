@@ -1,6 +1,6 @@
 ## Changelog
 
-# 6.0.12
+# 6.0.12 - 2026-12-14
 
 - Security improvements
 - Updated translations
