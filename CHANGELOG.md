@@ -1,5 +1,9 @@
 ## Changelog
 
+# 6.0.13
+
+- Updated dependencies
+
 # 6.0.12 - 2026-12-14
 
 - Security improvements
