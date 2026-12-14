@@ -373,6 +373,8 @@ EOF;
     'exclude-classes' => ['Override'],
     'exclude-constants' => [
         'PIWIK_TEST_MODE',
+        // newer than php-scoper's list of internal constants, which would prefix them in guzzle's defined() checks
+        '/^CURLOPT_/',
         '/^self::/', // work around php-scoper bug
     ],
     'exclude-functions' => ['Piwik_ShouldPrintBackTraceWithMessage'],
