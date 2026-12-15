@@ -90,8 +90,12 @@ class GoogleAnalyticsImporter extends \Piwik\Plugin
     }
     public function addImportedDateRangesForSite(&$out)
     {
+        $idSite = Request::fromRequest()->getIntegerParameter('idSite', 0);
+        if ($idSite < 1 || !Piwik::isUserHasViewAccess($idSite)) {
+            return;
+        }
         $importStatus = StaticContainer::get(\Piwik\Plugins\GoogleAnalyticsImporter\ImportStatus::class);
-        $range = $importStatus->getImportedSiteImportDateRange();
+        $range = $importStatus->getImportedSiteImportDateRange($idSite);
         if (empty($range)) {
             return;
         }
