@@ -114,10 +114,10 @@ class Model implements \ArrayAccess
                     $this->{$key} = new $keyType($val);
                 }
                 unset($array[$key]);
-            } elseif (property_exists($this, $key)) {
+            } elseif ($this->isPublicProperty($key)) {
                 $this->{$key} = $val;
                 unset($array[$key]);
-            } elseif (property_exists($this, $camelKey = $this->camelCase($key))) {
+            } elseif ($this->isPublicProperty($camelKey = $this->camelCase($key))) {
                 // This checks if property exists as camelCase, leaving it in array as snake_case
                 // in case of backwards compatibility issues.
                 $this->{$camelKey} = $val;
@@ -238,19 +238,19 @@ class Model implements \ArrayAccess
     #[\ReturnTypeWillChange]
     public function offsetExists($offset)
     {
-        return isset($this->{$offset}) || isset($this->modelData[$offset]);
+        return $this->isPublicProperty($offset) && isset($this->{$offset}) || isset($this->modelData[$offset]);
     }
     /** @return mixed */
     #[\ReturnTypeWillChange]
     public function offsetGet($offset)
     {
-        return isset($this->{$offset}) ? $this->{$offset} : $this->__get($offset);
+        return $this->isPublicProperty($offset) && isset($this->{$offset}) ? $this->{$offset} : $this->__get($offset);
     }
     /** @return void */
     #[\ReturnTypeWillChange]
     public function offsetSet($offset, $value)
     {
-        if (property_exists($this, $offset)) {
+        if ($this->isPublicProperty($offset)) {
             $this->{$offset} = $value;
         } else {
             $this->modelData[$offset] = $value;
@@ -266,17 +266,21 @@ class Model implements \ArrayAccess
     protected function keyType($key)
     {
         $keyType = $key . "Type";
-        // ensure keyType is a valid class
-        if (property_exists($this, $keyType) && $this->{$keyType} !== null && class_exists($this->{$keyType})) {
+        // ensure keyType is a non-public type mapping pointing to a valid class
+        if (property_exists($this, $keyType) && !$this->isPublicProperty($keyType) && $this->{$keyType} !== null && class_exists($this->{$keyType})) {
             return $this->{$keyType};
         }
     }
     protected function dataType($key)
     {
         $dataType = $key . "DataType";
-        if (property_exists($this, $dataType)) {
+        if (property_exists($this, $dataType) && !$this->isPublicProperty($dataType)) {
             return $this->{$dataType};
         }
+    }
+    private function isPublicProperty($property)
+    {
+        return is_string($property) && property_exists($this, $property) && (new ReflectionProperty($this, $property))->isPublic();
     }
     public function __isset($key)
     {
