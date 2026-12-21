@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit8df44636690cc7f795f72bf4b7cd73c0
+class ComposerStaticInit07c0f3dca15961e904302f8a872d7aa2
 {
     public static $files = array (
         '3b866681a14a27c0c8adec54ba7f6a5c' => __DIR__ . '/../..' . '/google/apiclient/src/aliases.php',
@@ -2236,7 +2236,7 @@ class ComposerStaticInit8df44636690cc7f795f72bf4b7cd73c0
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->classMap = ComposerStaticInit8df44636690cc7f795f72bf4b7cd73c0::$classMap;
+            $loader->classMap = ComposerStaticInit07c0f3dca15961e904302f8a872d7aa2::$classMap;
 
         }, null, ClassLoader::class);
     }

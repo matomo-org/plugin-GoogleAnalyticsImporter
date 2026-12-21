@@ -177,6 +177,9 @@ abstract class CredentialsLoader implements GetUniverseDomainInterface, FetchAut
     /**
      * Create an authorized HTTP Client from an instance of FetchAuthTokenInterface.
      *
+     * Automatic HTTP redirects are disabled (`allow_redirects => false`) on the
+     * returned Guzzle client.
+     *
      * @param FetchAuthTokenInterface $fetcher is used to fetch the auth token
      * @param array<mixed> $httpClientOptions (optional) Array of request options to apply.
      * @param callable|null $httpHandler (optional) http client to fetch the token.
@@ -188,7 +191,7 @@ abstract class CredentialsLoader implements GetUniverseDomainInterface, FetchAut
         $middleware = new Middleware\AuthTokenMiddleware($fetcher, $httpHandler, $tokenCallback);
         $stack = \Matomo\Dependencies\GoogleAnalyticsImporter\GuzzleHttp\HandlerStack::create();
         $stack->push($middleware);
-        return new \Matomo\Dependencies\GoogleAnalyticsImporter\GuzzleHttp\Client(['handler' => $stack, 'auth' => 'google_auth'] + $httpClientOptions);
+        return new \Matomo\Dependencies\GoogleAnalyticsImporter\GuzzleHttp\Client(['handler' => $stack, 'auth' => 'google_auth', 'allow_redirects' => \false] + $httpClientOptions);
     }
     /**
      * Create a new instance of InsecureCredentials.

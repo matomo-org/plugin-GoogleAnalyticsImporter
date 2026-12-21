@@ -156,7 +156,7 @@ class ApplicationDefaultCredentials
         $anyScope = $scope ?: $defaultScope;
         if (!$httpHandler) {
             if (!($client = HttpClientCache::getHttpClient())) {
-                $client = new Client();
+                $client = new Client(['allow_redirects' => \false]);
                 HttpClientCache::setHttpClient($client);
             }
             $httpHandler = HttpHandlerFactory::build($client, $logger);
@@ -255,7 +255,7 @@ class ApplicationDefaultCredentials
         $jsonKey = CredentialsLoader::fromEnv() ?: CredentialsLoader::fromWellKnownFile();
         if (!$httpHandler) {
             if (!($client = HttpClientCache::getHttpClient())) {
-                $client = new Client();
+                $client = new Client(['allow_redirects' => \false]);
                 HttpClientCache::setHttpClient($client);
             }
             $httpHandler = HttpHandlerFactory::build($client);
