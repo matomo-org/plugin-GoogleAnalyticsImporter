@@ -1,6 +1,6 @@
 ## Changelog
 
-# 5.2.6
+# 5.2.6 - 2026-12-21
 - Security improvements
 
 # 5.2.5 - 2026-12-07
