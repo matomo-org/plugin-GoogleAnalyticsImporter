@@ -1,6 +1,6 @@
 ## Changelog
 
-# 6.0.13
+# 6.0.13 - 2026-12-21
 
 - Security improvements
 - Updated dependencies
