@@ -453,10 +453,7 @@ class SFTP extends SSH2
      */
     private function partial_init_sftp_connection()
     {
-        $response = $this->open_channel(self::CHANNEL, \true);
-        if ($response === \true && $this->isTimeout()) {
-            return \false;
-        }
+        $this->open_channel(self::CHANNEL, \true);
         $packet = Strings::packSSH2('CNsbs', NET_SSH2_MSG_CHANNEL_REQUEST, $this->server_channels[self::CHANNEL], 'subsystem', \true, 'sftp');
         $this->send_binary_packet($packet);
         $this->channel_status[self::CHANNEL] = NET_SSH2_MSG_CHANNEL_REQUEST;
@@ -1579,7 +1576,9 @@ class SFTP extends SSH2
                 return \false;
             }
             $temp = $path . '/' . $filename;
-            if ($props['type'] == NET_SFTP_TYPE_DIRECTORY) {
+            if ($props['type'] == NET_SFTP_TYPE_SYMLINK) {
+                continue;
+            } elseif ($props['type'] == NET_SFTP_TYPE_DIRECTORY) {
                 if (!$this->setstat_recursive($temp, $attr, $i)) {
                     return \false;
                 }
@@ -1826,7 +1825,7 @@ class SFTP extends SSH2
      *
      * If $mode & (self::RESUME | self::RESUME_START) then self::RESUME_START will be assumed.
      *
-     * $start and $local_start give you more fine grained control over this process and take precident over self::RESUME
+     * $start and $local_start give you more fine grained control over this process and take precedence over self::RESUME
      * when they're non-negative. ie. $start could let you write at the end of a file (like self::RESUME) or in the middle
      * of one. $local_start could let you start your reading from the end of a file (like self::RESUME_START) or in the
      * middle of one.
@@ -1960,7 +1959,7 @@ class SFTP extends SSH2
                 }
             }
             $subtemp = $offset + $sent;
-            $packet = pack('Na*N3a*', strlen($handle), $handle, $subtemp / 4294967296, $subtemp, strlen($temp), $temp);
+            $packet = pack('Na*N3a*', strlen($handle), $handle, (int) ($subtemp / 4294967296), $subtemp, strlen($temp), $temp);
             try {
                 $this->send_sftp_packet(NET_SFTP_WRITE, $packet, $j);
             } catch (\Exception $e) {
@@ -2068,6 +2067,9 @@ class SFTP extends SSH2
      *
      * $offset and $length can be used to download files in chunks.
      *
+     * $local_file can be a file name, a resource or a callable. Strings are always treated as file names, even if they're
+     * the name of a function.
+     *
      * @param string $remote_file
      * @param string|bool|resource|callable $local_file
      * @param int $offset
@@ -2103,13 +2105,15 @@ class SFTP extends SSH2
                 }
                 throw new \UnexpectedValueException('Expected NET_SFTP_HANDLE or NET_SFTP_STATUS. ' . 'Got packet type: ' . $this->packet_type);
         }
+        // strings are always treated as file names. otherwise a file name like "system" would be called as a function
+        $is_callback = !is_string($local_file) && is_callable($local_file);
         if (is_resource($local_file)) {
             $fp = $local_file;
             $stat = fstat($fp);
             $res_offset = $stat['size'];
         } else {
             $res_offset = 0;
-            if ($local_file !== \false && !is_callable($local_file)) {
+            if ($local_file !== \false && !$is_callback) {
                 $fp = fopen($local_file, 'wb');
                 if (!$fp) {
                     return \false;
@@ -2118,7 +2122,7 @@ class SFTP extends SSH2
                 $content = '';
             }
         }
-        $fclose_check = $local_file !== \false && !is_callable($local_file) && !is_resource($local_file);
+        $fclose_check = $local_file !== \false && !$is_callback && !is_resource($local_file);
         $start = $offset;
         $read = 0;
         while (\true) {
@@ -2158,7 +2162,7 @@ class SFTP extends SSH2
                         $offset += strlen($temp);
                         if ($local_file === \false) {
                             $content .= $temp;
-                        } elseif (is_callable($local_file)) {
+                        } elseif ($is_callback) {
                             $local_file($temp);
                         } else {
                             fputs($fp, $temp);
@@ -2549,7 +2553,7 @@ class SFTP extends SSH2
         }
     }
     /**
-     * Return a stat properity
+     * Return a stat property
      *
      * Uses cache if appropriate.
      *
@@ -2562,7 +2566,7 @@ class SFTP extends SSH2
         return $this->get_xstat_cache_prop($path, $prop, 'stat');
     }
     /**
-     * Return an lstat properity
+     * Return an lstat property
      *
      * Uses cache if appropriate.
      *
@@ -2575,7 +2579,7 @@ class SFTP extends SSH2
         return $this->get_xstat_cache_prop($path, $prop, 'lstat');
     }
     /**
-     * Return a stat or lstat properity
+     * Return a stat or lstat property
      *
      * Uses cache if appropriate.
      *

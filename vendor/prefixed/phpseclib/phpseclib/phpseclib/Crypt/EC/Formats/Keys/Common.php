@@ -233,6 +233,10 @@ trait Common
             $data = $params['specifiedCurve'];
             switch ($data['fieldID']['fieldType']) {
                 case 'prime-field':
+                    if (!isset($data['fieldID']['parameters']) || !$data['fieldID']['parameters'] instanceof BigInteger) {
+                        throw new \RuntimeException('The prime of a prime-field curve must be an integer');
+                    }
+                    self::checkCurveSize($data['fieldID']['parameters']->getLength(), $data['order']);
                     $curve = new PrimeCurve();
                     $curve->setModulo($data['fieldID']['parameters']);
                     $curve->setCoefficients(new BigInteger($data['curve']['a'], 256), new BigInteger($data['curve']['b'], 256));
@@ -257,7 +261,9 @@ trait Common
                             $modulo[] = (int) $temp['k1']->toString();
                     }
                     $modulo[] = 0;
+                    // BinaryField rejects degrees larger than 571 so this is only needed for the order
                     $curve->setModulo(...$modulo);
+                    self::checkCurveSize($modulo[0], $data['order']);
                     $len = ceil($modulo[0] / 8);
                     $curve->setCoefficients(Strings::bin2hex($data['curve']['a']), Strings::bin2hex($data['curve']['b']));
                     $point = self::extractPoint("\x00" . $data['base'], $curve);
@@ -269,6 +275,34 @@ trait Common
             }
         }
         throw new \RuntimeException('No valid parameters are present');
+    }
+    /**
+     * Checks that the field and the order of a specified curve aren't excessively large
+     *
+     * Without these limits, loading a key and verifying a signature with a large enough curve can take minutes. The
+     * limits are OpenSSL's. The field can be at most 661 bits:
+     *
+     * https://github.com/openssl/openssl/blob/openssl-3.4.0/include/openssl/ec.h#L102-L104
+     * https://github.com/openssl/openssl/blob/openssl-3.4.0/crypto/ec/ec_asn1.c#L668-L672
+     *
+     * The order can be at most one bit longer than the field. Per Hasse's theorem, a curve over a field of size q has
+     * at most q + 1 + 2*sqrt(q) points, which is less than 2*q for q > 5, and the order of the base point divides the
+     * number of points, so a longer order can't be valid:
+     *
+     * https://en.wikipedia.org/wiki/Hasse%27s_theorem_on_elliptic_curves
+     * https://github.com/openssl/openssl/blob/openssl-3.4.0/crypto/ec/ec_asn1.c#L737-L740
+     *
+     * @param int $fieldBits
+     * @param BigInteger $order
+     */
+    private static function checkCurveSize($fieldBits, BigInteger $order)
+    {
+        if ($fieldBits > 661) {
+            throw new \RuntimeException('Fields larger than 661 bits are not supported');
+        }
+        if ($order->getLength() > $fieldBits + 1) {
+            throw new \RuntimeException('The order cannot be more than one bit longer than the field');
+        }
     }
     /**
      * Extract points from a string
@@ -288,6 +322,9 @@ trait Common
             // first step of point deciding as discussed at the following URL's:
             // https://tools.ietf.org/html/rfc8032#section-5.1.3
             // https://tools.ietf.org/html/rfc8032#section-5.2.3
+            if ($str === '') {
+                throw new \UnexpectedValueException('The point is empty');
+            }
             $y = $str;
             $y = strrev($y);
             $sign = (bool) (ord($y[0]) & 0x80);
@@ -433,7 +470,7 @@ trait Common
              * ecdpVer3:
              *   - base point is generated verifiably at random but curve is not. curve.seed is present
              */
-            // other (optional) parameters can be calculated using the methods discused at
+            // other (optional) parameters can be calculated using the methods discussed at
             // https://crypto.stackexchange.com/q/28947/4520
             $data = ['version' => 'ecdpVer1', 'fieldID' => ['fieldType' => 'prime-field', 'parameters' => $curve->getModulo()], 'curve' => ['a' => $curve->getA()->toBytes(), 'b' => $curve->getB()->toBytes()], 'base' => "\x04" . $x . $y, 'order' => $order];
             return $returnArray ? ['specifiedCurve' => $data] : ASN1::encodeDER(['specifiedCurve' => $data], Maps\ECParameters::MAP);
@@ -515,7 +552,7 @@ trait Common
     /**
      * Use Specified Curve
      *
-     * A specified curve has all the coefficients, the base points, etc, explicitely included.
+     * A specified curve has all the coefficients, the base points, etc, explicitly included.
      * A specified curve is a more verbose way of representing a curve
      */
     public static function useSpecifiedCurve()

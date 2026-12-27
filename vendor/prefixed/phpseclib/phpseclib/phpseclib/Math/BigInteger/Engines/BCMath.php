@@ -14,6 +14,7 @@ namespace Matomo\Dependencies\GoogleAnalyticsImporter\phpseclib3\Math\BigInteger
 
 use Matomo\Dependencies\GoogleAnalyticsImporter\phpseclib3\Common\Functions\Strings;
 use Matomo\Dependencies\GoogleAnalyticsImporter\phpseclib3\Exception\BadConfigurationException;
+use Matomo\Dependencies\GoogleAnalyticsImporter\phpseclib3\Exception\DivisionByZeroException;
 /**
  * BCMath Engine.
  *
@@ -185,6 +186,9 @@ class BCMath extends Engine
      */
     public function divide(BCMath $y)
     {
+        if ($y->value === '0') {
+            throw new DivisionByZeroException('Division by zero');
+        }
         $quotient = new self();
         $remainder = new self();
         $quotient->value = bcdiv($this->value, $y->value, 0);
@@ -219,9 +223,9 @@ class BCMath extends Engine
      */
     public function extendedGCD(BCMath $n)
     {
-        // it might be faster to use the binary xGCD algorithim here, as well, but (1) that algorithim works
+        // it might be faster to use the binary xGCD algorithm here, as well, but (1) that algorithm works
         // best when the base is a power of 2 and (2) i don't think it'd make much difference, anyway.  as is,
-        // the basic extended euclidean algorithim is what we're using.
+        // the basic extended euclidean algorithm is what we're using.
         $u = $this->value;
         $v = $n->value;
         $a = '1';
@@ -239,6 +243,12 @@ class BCMath extends Engine
             $temp = $b;
             $b = $d;
             $d = bcsub($temp, bcmul($b, $q, 0), 0);
+        }
+        // the remainders take the sign of the numbers, but the gcd is positive
+        if ($u[0] === '-') {
+            $u = substr($u, 1);
+            $a = bcsub('0', $a, 0);
+            $b = bcsub('0', $b, 0);
         }
         return ['gcd' => $this->normalize(new static($u)), 'x' => $this->normalize(new static($a)), 'y' => $this->normalize(new static($b))];
     }
@@ -494,6 +504,9 @@ class BCMath extends Engine
      */
     public static function scan1divide(BCMath $r)
     {
+        if ($r->value === '0') {
+            throw new \InvalidArgumentException('Zero has no set bits');
+        }
         $r_value =& $r->value;
         $s = 0;
         // if $n was 1, $r would be 0 and this would be an infinite loop, hence our $this->equals(static::$one[static::class]) check earlier
@@ -596,7 +609,7 @@ class BCMath extends Engine
     public function negate()
     {
         $temp = clone $this;
-        if (!strlen($temp->value)) {
+        if (!strlen($temp->value) || $temp->value === '0') {
             return $temp;
         }
         $temp->value = $temp->value[0] == '-' ? substr($this->value, 1) : '-' . $this->value;

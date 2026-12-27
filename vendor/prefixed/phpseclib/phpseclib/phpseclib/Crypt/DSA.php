@@ -195,7 +195,7 @@ abstract class DSA extends AsymmetricKey
             if (self::$configFile) {
                 $config['config'] = self::$configFile;
             }
-            $dsa = openssl_pkey_new($config + ['private_key_type' => \OPENSSL_KEYTYPE_DSA, 'p' => $params->p, 'q' => $params->q, 'g' => $params->g]);
+            $dsa = openssl_pkey_new($config + ['private_key_type' => \OPENSSL_KEYTYPE_DSA, 'dsa' => ['p' => $params->p->toBytes(), 'q' => $params->q->toBytes(), 'g' => $params->g->toBytes()]]);
             if ($dsa && openssl_pkey_export($dsa, $privatekeystr, null, $config)) {
                 // clear the buffer of error strings stemming from a minimalistic openssl.cnf
                 // https://github.com/php/php-src/issues/11054 talks about other errors this'll pick up
@@ -237,6 +237,15 @@ abstract class DSA extends AsymmetricKey
         }
         if (isset($components['y']) && ($components['y']->compare($one) <= 0 || $components['y']->compare($p) >= 0)) {
             throw new \UnexpectedValueException('The DSA public key is out of range');
+        }
+        // OpenSSL limits p to 10000 bits and requires that q be 160, 224 or 256 bits:
+        // https://github.com/openssl/openssl/blob/openssl-3.4.0/crypto/dsa/dsa_ossl.c#L371-L381
+        // without these limits, verifying a signature with a large enough key can take minutes
+        if ($p->getLength() > 10000) {
+            throw new \RuntimeException('Values of p larger than 10000 bits are not supported');
+        }
+        if ($q->getLength() > 256) {
+            throw new \RuntimeException('Values of q larger than 256 bits are not supported');
         }
         if (!isset($components['x']) && !isset($components['y'])) {
             $new = new Parameters();

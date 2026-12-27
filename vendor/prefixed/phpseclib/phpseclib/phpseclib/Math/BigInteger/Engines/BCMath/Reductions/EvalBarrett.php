@@ -53,10 +53,10 @@ abstract class EvalBarrett extends Base
     {
         $m_length = strlen($m);
         if ($m_length < 5) {
-            $code = 'return self::BCMOD_THREE_PARAMS ? bcmod($x, $n, 0) : bcmod($x, $n);';
+            $code = 'return self::BCMOD_THREE_PARAMS ? bcmod($n, \'' . $m . '\', 0) : bcmod($n, \'' . $m . '\');';
             eval('$func = function ($n) { ' . $code . '};');
             self::$custom_reduction = $func;
-            return;
+            return $func;
         }
         $lhs = '1' . str_repeat('0', $m_length + ($m_length >> 1));
         $u = bcdiv($lhs, $m, 0);
@@ -66,6 +66,10 @@ abstract class EvalBarrett extends Base
         $u = "'{$u}'";
         $m1 = "'{$m1}'";
         $code = '
+            if (strlen($n) > ' . 2 * $m_length . ') {
+                return self::BCMOD_THREE_PARAMS ? bcmod($n, ' . $m . ', 0) : bcmod($n, ' . $m . ');
+            }
+
             $lsd = substr($n, -' . $cutoff . ');
             $msd = substr($n, 0, -' . $cutoff . ');
 

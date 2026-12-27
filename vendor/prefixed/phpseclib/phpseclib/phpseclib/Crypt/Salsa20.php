@@ -209,6 +209,7 @@ class Salsa20 extends StreamCipher
      */
     public function encrypt($plaintext)
     {
+        $this->setup();
         $ciphertext = $this->crypt($plaintext, self::ENCRYPT);
         if (isset($this->poly1305Key)) {
             $this->newtag = $this->poly1305($ciphertext);
@@ -228,12 +229,13 @@ class Salsa20 extends StreamCipher
      */
     public function decrypt($ciphertext)
     {
+        $this->setup();
         if (isset($this->poly1305Key)) {
             if ($this->oldtag === \false) {
                 throw new InsufficientSetupException('Authentication Tag has not been set');
             }
             $newtag = $this->poly1305($ciphertext);
-            if ($this->oldtag != substr($newtag, 0, strlen($this->oldtag))) {
+            if (!hash_equals(substr($newtag, 0, strlen($this->oldtag)), $this->oldtag)) {
                 $this->oldtag = \false;
                 throw new BadDecryptionException('Derived authentication tag and supplied authentication tag do not match');
             }
@@ -270,7 +272,6 @@ class Salsa20 extends StreamCipher
      */
     private function crypt($text, $mode)
     {
-        $this->setup();
         if (!$this->continuousBuffer) {
             if ($this->engine == self::ENGINE_OPENSSL) {
                 $iv = pack('V', $this->counter) . $this->p2;

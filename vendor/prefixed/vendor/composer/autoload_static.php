@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit07c0f3dca15961e904302f8a872d7aa2
+class ComposerStaticInitf33eeaa94d5dc2a5b9e3b365b55ce7c5
 {
     public static $files = array (
         '3b866681a14a27c0c8adec54ba7f6a5c' => __DIR__ . '/../..' . '/google/apiclient/src/aliases.php',
@@ -2051,6 +2051,7 @@ class ComposerStaticInit07c0f3dca15961e904302f8a872d7aa2
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\phpseclib3\\Exception\\BadDecryptionException' => __DIR__ . '/../..' . '/phpseclib/phpseclib/phpseclib/Exception/BadDecryptionException.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\phpseclib3\\Exception\\BadModeException' => __DIR__ . '/../..' . '/phpseclib/phpseclib/phpseclib/Exception/BadModeException.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\phpseclib3\\Exception\\ConnectionClosedException' => __DIR__ . '/../..' . '/phpseclib/phpseclib/phpseclib/Exception/ConnectionClosedException.php',
+        'Matomo\\Dependencies\\GoogleAnalyticsImporter\\phpseclib3\\Exception\\DivisionByZeroException' => __DIR__ . '/../..' . '/phpseclib/phpseclib/phpseclib/Exception/DivisionByZeroException.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\phpseclib3\\Exception\\FileNotFoundException' => __DIR__ . '/../..' . '/phpseclib/phpseclib/phpseclib/Exception/FileNotFoundException.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\phpseclib3\\Exception\\InconsistentSetupException' => __DIR__ . '/../..' . '/phpseclib/phpseclib/phpseclib/Exception/InconsistentSetupException.php',
         'Matomo\\Dependencies\\GoogleAnalyticsImporter\\phpseclib3\\Exception\\InsufficientSetupException' => __DIR__ . '/../..' . '/phpseclib/phpseclib/phpseclib/Exception/InsufficientSetupException.php',
@@ -2236,7 +2237,7 @@ class ComposerStaticInit07c0f3dca15961e904302f8a872d7aa2
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->classMap = ComposerStaticInit07c0f3dca15961e904302f8a872d7aa2::$classMap;
+            $loader->classMap = ComposerStaticInitf33eeaa94d5dc2a5b9e3b365b55ce7c5::$classMap;
 
         }, null, ClassLoader::class);
     }

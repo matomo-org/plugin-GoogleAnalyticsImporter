@@ -168,7 +168,7 @@ abstract class MSBLOB
         if (count($primes) != 2) {
             throw new \InvalidArgumentException('MSBLOB does not support multi-prime RSA keys');
         }
-        if (!empty($password) && is_string($password)) {
+        if (is_string($password) && $password !== '') {
             throw new UnsupportedFormatException('MSBLOB private keys do not support encryption');
         }
         $n = strrev($n->toBytes());

@@ -19,6 +19,7 @@ namespace Matomo\Dependencies\GoogleAnalyticsImporter\phpseclib3\Crypt\EC\Format
 
 use Matomo\Dependencies\GoogleAnalyticsImporter\phpseclib3\Common\Functions\Strings;
 use Matomo\Dependencies\GoogleAnalyticsImporter\phpseclib3\Crypt\EC\BaseCurves\Base as BaseCurve;
+use Matomo\Dependencies\GoogleAnalyticsImporter\phpseclib3\Crypt\EC\BaseCurves\Binary as BinaryCurve;
 use Matomo\Dependencies\GoogleAnalyticsImporter\phpseclib3\Crypt\EC\BaseCurves\Montgomery as MontgomeryCurve;
 use Matomo\Dependencies\GoogleAnalyticsImporter\phpseclib3\Crypt\EC\BaseCurves\Prime as PrimeCurve;
 use Matomo\Dependencies\GoogleAnalyticsImporter\phpseclib3\Crypt\EC\BaseCurves\TwistedEdwards as TwistedEdwardsCurve;
@@ -81,7 +82,7 @@ abstract class XML
         $xpath = new \DOMXPath($dom);
         libxml_use_internal_errors($use_errors);
         $curve = self::loadCurveByParam($xpath);
-        $pubkey = self::query($xpath, 'publickey', 'Public Key is not present');
+        $pubkey = self::query($xpath, 'publickey', 'Exactly one Public Key must be present');
         $QA = self::query($xpath, 'ecdsakeyvalue')->length ? self::extractPointRFC4050($xpath, $curve) : self::extractPoint("\x00" . $pubkey, $curve);
         libxml_use_internal_errors($use_errors);
         return compact('curve', 'QA');
@@ -106,7 +107,7 @@ abstract class XML
         if (!isset($error)) {
             return $result;
         }
-        if (!$result->length) {
+        if ($result->length != 1) {
             throw new \RuntimeException($error);
         }
         return $decode ? self::decodeValue($result->item(0)->textContent) : $result->item(0)->textContent;
@@ -155,17 +156,38 @@ abstract class XML
     {
         $x = self::query($xpath, 'publickey/x');
         $y = self::query($xpath, 'publickey/y');
-        if (!$x->length || !$x->item(0)->hasAttribute('Value')) {
-            throw new \RuntimeException('Public Key / X coordinate not found');
+        if ($x->length != 1 || !$x->item(0)->hasAttribute('Value')) {
+            throw new \RuntimeException('Exactly one Public Key / X coordinate must be present');
         }
-        if (!$y->length || !$y->item(0)->hasAttribute('Value')) {
-            throw new \RuntimeException('Public Key / Y coordinate not found');
+        if ($y->length != 1 || !$y->item(0)->hasAttribute('Value')) {
+            throw new \RuntimeException('Exactly one Public Key / Y coordinate must be present');
         }
-        $point = [$curve->convertInteger(new BigInteger($x->item(0)->getAttribute('Value'))), $curve->convertInteger(new BigInteger($y->item(0)->getAttribute('Value')))];
+        $point = [self::decodeCoordinateRFC4050($curve, $x->item(0)->getAttribute('Value')), self::decodeCoordinateRFC4050($curve, $y->item(0)->getAttribute('Value'))];
         if (!$curve->verifyPoint($point)) {
             throw new \RuntimeException('Unable to verify that point exists on curve');
         }
         return $point;
+    }
+    /**
+     * Decodes an RFC4050 coordinate
+     *
+     * Per RFC4050 section 3.4.3, prime field elements are encoded as integers and characteristic-two field elements
+     * as octet strings (xs:hexBinary)
+     *
+     * @param BaseCurve $curve
+     * @param string $value
+     * @return object
+     */
+    private static function decodeCoordinateRFC4050(BaseCurve $curve, $value)
+    {
+        if (!$curve instanceof BinaryCurve) {
+            return $curve->convertInteger(new BigInteger($value));
+        }
+        $result = $curve->convertInteger(new BigInteger($value, 16));
+        if (strtolower($value) !== $result->toHex()) {
+            throw new \RuntimeException('Coordinates for binary curves must be hex encoded octet strings as long as the field');
+        }
+        return $result;
     }
     /**
      * Returns an instance of \phpseclib3\Crypt\EC\BaseCurves\Base based
@@ -177,8 +199,13 @@ abstract class XML
     private static function loadCurveByParam(\DOMXPath $xpath)
     {
         $namedCurve = self::query($xpath, 'namedcurve');
+        if ($namedCurve->length > 1) {
+            throw new \RuntimeException('Exactly one NamedCurve must be present');
+        }
         if ($namedCurve->length == 1) {
-            $oid = $namedCurve->item(0)->getAttribute('URN');
+            // XML Signature 1.1 uses the URI attribute whereas RFC4050 uses URN
+            $namedCurve = $namedCurve->item(0);
+            $oid = $namedCurve->hasAttribute('URI') ? $namedCurve->getAttribute('URI') : $namedCurve->getAttribute('URN');
             $oid = preg_replace('#[^\\d.]#', '', $oid);
             $name = array_search($oid, self::$curveOIDs);
             if ($name === \false) {
@@ -199,6 +226,7 @@ abstract class XML
             throw new \RuntimeException('No parameters are present');
         }
         $fieldTypes = ['prime-field' => ['fieldid/prime/p'], 'gnb' => ['fieldid/gnb/m'], 'tnb' => ['fieldid/tnb/k'], 'pnb' => ['fieldid/pnb/k1', 'fieldid/pnb/k2', 'fieldid/pnb/k3'], 'unknown' => []];
+        $values = [];
         foreach ($fieldTypes as $type => $queries) {
             foreach ($queries as $query) {
                 $result = self::query($xpath, $query);
@@ -206,22 +234,28 @@ abstract class XML
                     continue 2;
                 }
                 $param = preg_replace('#.*/#', '', $query);
-                ${$param} = self::decodeValue($result->item(0)->textContent);
+                if ($result->length > 1) {
+                    throw new \RuntimeException('Exactly one ' . strtoupper($param) . ' must be present');
+                }
+                $values[$param] = self::decodeValue($result->item(0)->textContent);
             }
             break;
         }
-        $a = self::query($xpath, 'curve/a', 'A coefficient is not present');
-        $b = self::query($xpath, 'curve/b', 'B coefficient is not present');
-        $base = self::query($xpath, 'base', 'Base point is not present');
-        $order = self::query($xpath, 'order', 'Order is not present');
+        $a = self::query($xpath, 'curve/a', 'Exactly one A coefficient must be present');
+        $b = self::query($xpath, 'curve/b', 'Exactly one B coefficient must be present');
+        $base = self::query($xpath, 'base', 'Exactly one Base point must be present');
+        $order = self::query($xpath, 'order', 'Exactly one Order must be present');
         switch ($type) {
             case 'prime-field':
+                $p = new BigInteger($values['p'], 256);
+                $order = new BigInteger($order, 256);
+                self::checkCurveSize($p->getLength(), $order);
                 $curve = new PrimeCurve();
-                $curve->setModulo(new BigInteger($p, 256));
+                $curve->setModulo($p);
                 $curve->setCoefficients(new BigInteger($a, 256), new BigInteger($b, 256));
                 $point = self::extractPoint("\x00" . $base, $curve);
                 $curve->setBasePoint(...$point);
-                $curve->setOrder(new BigInteger($order, 256));
+                $curve->setOrder($order);
                 return $curve;
             case 'gnb':
             case 'tnb':
@@ -240,6 +274,7 @@ abstract class XML
     private static function loadCurveByParamRFC4050(\DOMXPath $xpath)
     {
         $fieldTypes = ['prime-field' => ['primefieldparamstype/p'], 'unknown' => []];
+        $values = [];
         foreach ($fieldTypes as $type => $queries) {
             foreach ($queries as $query) {
                 $result = self::query($xpath, $query);
@@ -247,28 +282,32 @@ abstract class XML
                     continue 2;
                 }
                 $param = preg_replace('#.*/#', '', $query);
-                ${$param} = $result->item(0)->textContent;
+                if ($result->length > 1) {
+                    throw new \RuntimeException('Exactly one ' . strtoupper($param) . ' must be present');
+                }
+                $values[$param] = $result->item(0)->textContent;
             }
             break;
         }
-        $a = self::query($xpath, 'curveparamstype/a', 'A coefficient is not present', \false);
-        $b = self::query($xpath, 'curveparamstype/b', 'B coefficient is not present', \false);
-        $x = self::query($xpath, 'basepointparams/basepoint/ecpointtype/x', 'Base Point X is not present', \false);
-        $y = self::query($xpath, 'basepointparams/basepoint/ecpointtype/y', 'Base Point Y is not present', \false);
-        $order = self::query($xpath, 'order', 'Order is not present', \false);
+        $a = self::query($xpath, 'curveparamstype/a', 'Exactly one A coefficient must be present', \false);
+        $b = self::query($xpath, 'curveparamstype/b', 'Exactly one B coefficient must be present', \false);
+        $x = self::query($xpath, 'basepointparams/basepoint/ecpointtype/x', 'Exactly one Base Point X must be present', \false);
+        $y = self::query($xpath, 'basepointparams/basepoint/ecpointtype/y', 'Exactly one Base Point Y must be present', \false);
+        $order = self::query($xpath, 'order', 'Exactly one Order must be present', \false);
         switch ($type) {
             case 'prime-field':
+                $p = new BigInteger(str_replace(["\r", "\n", ' ', "\t"], '', $values['p']));
+                $order = new BigInteger(str_replace(["\r", "\n", ' ', "\t"], '', $order));
+                self::checkCurveSize($p->getLength(), $order);
                 $curve = new PrimeCurve();
-                $p = str_replace(["\r", "\n", ' ', "\t"], '', $p);
-                $curve->setModulo(new BigInteger($p));
+                $curve->setModulo($p);
                 $a = str_replace(["\r", "\n", ' ', "\t"], '', $a);
                 $b = str_replace(["\r", "\n", ' ', "\t"], '', $b);
                 $curve->setCoefficients(new BigInteger($a), new BigInteger($b));
                 $x = str_replace(["\r", "\n", ' ', "\t"], '', $x);
                 $y = str_replace(["\r", "\n", ' ', "\t"], '', $y);
                 $curve->setBasePoint(new BigInteger($x), new BigInteger($y));
-                $order = str_replace(["\r", "\n", ' ', "\t"], '', $order);
-                $curve->setOrder(new BigInteger($order));
+                $curve->setOrder($order);
                 return $curve;
             default:
                 throw new UnsupportedCurveException('Field Type of ' . $type . ' is not supported');
@@ -320,10 +359,15 @@ abstract class XML
             $post = ':' . static::$namespace;
         }
         if (self::$rfc4050) {
+            // per RFC4050 section 3.4.3, prime field elements are encoded as integers and characteristic-two field
+            // elements as octet strings (xs:hexBinary)
+            if ($curve instanceof BinaryCurve) {
+                $publicKey = [$publicKey[0]->toHex(), $publicKey[1]->toHex()];
+            }
             return '<' . $pre . 'ECDSAKeyValue xmlns' . $post . '="http://www.w3.org/2001/04/xmldsig-more#">' . "\r\n" . self::encodeXMLParameters($curve, $pre, $options) . "\r\n" . '<' . $pre . 'PublicKey>' . "\r\n" . '<' . $pre . 'X Value="' . $publicKey[0] . '" />' . "\r\n" . '<' . $pre . 'Y Value="' . $publicKey[1] . '" />' . "\r\n" . '</' . $pre . 'PublicKey>' . "\r\n" . '</' . $pre . 'ECDSAKeyValue>';
         }
         $publicKey = "\x04" . $publicKey[0]->toBytes() . $publicKey[1]->toBytes();
-        return '<' . $pre . 'ECDSAKeyValue xmlns' . $post . '="http://www.w3.org/2009/xmldsig11#">' . "\r\n" . self::encodeXMLParameters($curve, $pre, $options) . "\r\n" . '<' . $pre . 'PublicKey>' . Strings::base64_encode($publicKey) . '</' . $pre . 'PublicKey>' . "\r\n" . '</' . $pre . 'ECDSAKeyValue>';
+        return '<' . $pre . 'ECKeyValue xmlns' . $post . '="http://www.w3.org/2009/xmldsig11#">' . "\r\n" . self::encodeXMLParameters($curve, $pre, $options) . "\r\n" . '<' . $pre . 'PublicKey>' . Strings::base64_encode($publicKey) . '</' . $pre . 'PublicKey>' . "\r\n" . '</' . $pre . 'ECKeyValue>';
     }
     /**
      * Encode Parameters
@@ -366,7 +410,7 @@ abstract class XML
                 default:
                     throw new UnsupportedCurveException('Field Type of ' . $temp['fieldID']['fieldType'] . ' is not supported');
             }
-            $xml .= '</' . $pre . 'FieldID>' . "\r\n" . '<' . $pre . 'Curve>' . "\r\n" . '<' . $pre . 'A>' . Strings::base64_encode($temp['curve']['a']) . '</' . $pre . 'A>' . "\r\n" . '<' . $pre . 'B>' . Strings::base64_encode($temp['curve']['b']) . '</' . $pre . 'B>' . "\r\n" . '</' . $pre . 'Curve>' . "\r\n" . '<' . $pre . 'Base>' . Strings::base64_encode($temp['base']) . '</' . $pre . 'Base>' . "\r\n" . '<' . $pre . 'Order>' . Strings::base64_encode($temp['order']) . '</' . $pre . 'Order>' . "\r\n" . '</' . $pre . 'ECParameters>';
+            $xml .= '</' . $pre . 'FieldID>' . "\r\n" . '<' . $pre . 'Curve>' . "\r\n" . '<' . $pre . 'A>' . Strings::base64_encode($temp['curve']['a']) . '</' . $pre . 'A>' . "\r\n" . '<' . $pre . 'B>' . Strings::base64_encode($temp['curve']['b']) . '</' . $pre . 'B>' . "\r\n" . '</' . $pre . 'Curve>' . "\r\n" . '<' . $pre . 'Base>' . Strings::base64_encode($temp['base']) . '</' . $pre . 'Base>' . "\r\n" . '<' . $pre . 'Order>' . Strings::base64_encode($temp['order']->toBytes()) . '</' . $pre . 'Order>' . "\r\n" . '</' . $pre . 'ECParameters>';
             return $xml;
         }
     }

@@ -22,6 +22,7 @@
  */
 namespace Matomo\Dependencies\GoogleAnalyticsImporter\phpseclib3\Crypt\RSA\Formats\Keys;
 
+use Matomo\Dependencies\GoogleAnalyticsImporter\phpseclib3\Exception\UnsupportedFormatException;
 use Matomo\Dependencies\GoogleAnalyticsImporter\phpseclib3\Math\BigInteger;
 /**
  * Raw RSA Key Handler
@@ -128,7 +129,7 @@ abstract class Raw
      */
     public static function savePrivateKey(BigInteger $n, BigInteger $e, BigInteger $d, array $primes, array $exponents, array $coefficients, $password = '', array $options = [])
     {
-        if (!empty($password) && is_string($password)) {
+        if (is_string($password) && $password !== '') {
             throw new UnsupportedFormatException('Raw private keys do not support encryption');
         }
         return ['e' => clone $e, 'n' => clone $n, 'd' => clone $d, 'primes' => array_map(function ($var) {

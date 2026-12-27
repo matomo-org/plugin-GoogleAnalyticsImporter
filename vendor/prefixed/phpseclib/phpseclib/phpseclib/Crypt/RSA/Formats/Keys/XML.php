@@ -121,7 +121,7 @@ abstract class XML
         if (count($primes) != 2) {
             throw new \InvalidArgumentException('XML does not support multi-prime RSA keys');
         }
-        if (!empty($password) && is_string($password)) {
+        if (is_string($password) && $password !== '') {
             throw new UnsupportedFormatException('XML private keys do not support encryption');
         }
         return "<RSAKeyPair>\r\n" . '  <Modulus>' . Strings::base64_encode($n->toBytes()) . "</Modulus>\r\n" . '  <Exponent>' . Strings::base64_encode($e->toBytes()) . "</Exponent>\r\n" . '  <P>' . Strings::base64_encode($primes[1]->toBytes()) . "</P>\r\n" . '  <Q>' . Strings::base64_encode($primes[2]->toBytes()) . "</Q>\r\n" . '  <DP>' . Strings::base64_encode($exponents[1]->toBytes()) . "</DP>\r\n" . '  <DQ>' . Strings::base64_encode($exponents[2]->toBytes()) . "</DQ>\r\n" . '  <InverseQ>' . Strings::base64_encode($coefficients[2]->toBytes()) . "</InverseQ>\r\n" . '  <D>' . Strings::base64_encode($d->toBytes()) . "</D>\r\n" . '</RSAKeyPair>';

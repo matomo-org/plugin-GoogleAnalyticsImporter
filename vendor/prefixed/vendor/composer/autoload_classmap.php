@@ -2038,6 +2038,7 @@ return array(
     'Matomo\\Dependencies\\GoogleAnalyticsImporter\\phpseclib3\\Exception\\BadDecryptionException' => $baseDir . '/phpseclib/phpseclib/phpseclib/Exception/BadDecryptionException.php',
     'Matomo\\Dependencies\\GoogleAnalyticsImporter\\phpseclib3\\Exception\\BadModeException' => $baseDir . '/phpseclib/phpseclib/phpseclib/Exception/BadModeException.php',
     'Matomo\\Dependencies\\GoogleAnalyticsImporter\\phpseclib3\\Exception\\ConnectionClosedException' => $baseDir . '/phpseclib/phpseclib/phpseclib/Exception/ConnectionClosedException.php',
+    'Matomo\\Dependencies\\GoogleAnalyticsImporter\\phpseclib3\\Exception\\DivisionByZeroException' => $baseDir . '/phpseclib/phpseclib/phpseclib/Exception/DivisionByZeroException.php',
     'Matomo\\Dependencies\\GoogleAnalyticsImporter\\phpseclib3\\Exception\\FileNotFoundException' => $baseDir . '/phpseclib/phpseclib/phpseclib/Exception/FileNotFoundException.php',
     'Matomo\\Dependencies\\GoogleAnalyticsImporter\\phpseclib3\\Exception\\InconsistentSetupException' => $baseDir . '/phpseclib/phpseclib/phpseclib/Exception/InconsistentSetupException.php',
     'Matomo\\Dependencies\\GoogleAnalyticsImporter\\phpseclib3\\Exception\\InsufficientSetupException' => $baseDir . '/phpseclib/phpseclib/phpseclib/Exception/InsufficientSetupException.php',
