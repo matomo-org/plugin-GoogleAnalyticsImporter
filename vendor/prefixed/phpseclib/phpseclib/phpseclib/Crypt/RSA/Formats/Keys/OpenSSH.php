@@ -58,7 +58,11 @@ abstract class OpenSSH extends Progenitor
             $isPublicKey = \false;
             return compact('publicExponent', 'modulus', 'privateExponent', 'primes', 'coefficients', 'exponents', 'comment', 'isPublicKey');
         }
+        // RFC 4253 § 6.6: string "ssh-rsa", mpint e, mpint n
         list($publicExponent, $modulus) = Strings::unpackSSH2('ii', $parsed['publicKey']);
+        if (strlen($parsed['publicKey'])) {
+            throw new \UnexpectedValueException('Unexpected trailing data after the public key (' . strlen($parsed['publicKey']) . ' bytes)');
+        }
         return ['isPublicKey' => \true, 'modulus' => $modulus, 'publicExponent' => $publicExponent, 'comment' => $parsed['comment']];
     }
     /**

@@ -56,8 +56,7 @@ abstract class PKCS1 extends Progenitor
         }
         if (strpos($key, 'BEGIN EC PARAMETERS') && strpos($key, 'BEGIN EC PRIVATE KEY')) {
             $components = [];
-            preg_match('#-*BEGIN EC PRIVATE KEY-*[^-]*-*END EC PRIVATE KEY-*#s', $key, $matches);
-            $decoded = parent::load($matches[0], $password);
+            $decoded = parent::load(self::extractPEM($key, 'EC PRIVATE KEY'), $password);
             $decoded = ASN1::decodeBER($decoded);
             if (!$decoded) {
                 throw new \RuntimeException('Unable to decode BER');
@@ -69,8 +68,7 @@ abstract class PKCS1 extends Progenitor
             if (isset($ecPrivate['parameters'])) {
                 $components['curve'] = self::loadCurveByParam($ecPrivate['parameters']);
             }
-            preg_match('#-*BEGIN EC PARAMETERS-*[^-]*-*END EC PARAMETERS-*#s', $key, $matches);
-            $decoded = parent::load($matches[0], '');
+            $decoded = parent::load(self::extractPEM($key, 'EC PARAMETERS'), '');
             $decoded = ASN1::decodeBER($decoded);
             if (!$decoded) {
                 throw new \RuntimeException('Unable to decode BER');
@@ -115,6 +113,29 @@ abstract class PKCS1 extends Progenitor
         $components['curve']->rangeCheck($components['dA']);
         $components['QA'] = isset($key['publicKey']) ? self::extractPoint($key['publicKey'], $components['curve']) : $components['curve']->multiplyPoint($components['curve']->getBasePoint(), $components['dA']);
         return $components;
+    }
+    /**
+     * Extract a PEM block
+     *
+     * This used to be done with a regex but certain inputs made the regex take quadratic time
+     *
+     * @param string $key
+     * @param string $label
+     * @return string
+     */
+    private static function extractPEM($key, $label)
+    {
+        $start = strpos($key, "BEGIN {$label}");
+        $end = $start === \false ? \false : strpos($key, "END {$label}", $start);
+        if ($end === \false) {
+            throw new \RuntimeException("Unable to find {$label}");
+        }
+        $end += strlen("END {$label}");
+        while ($start > 0 && $key[$start - 1] == '-') {
+            $start--;
+        }
+        $end += strspn($key, '-', $end);
+        return substr($key, $start, $end - $start);
     }
     /**
      * Convert EC parameters to the appropriate format

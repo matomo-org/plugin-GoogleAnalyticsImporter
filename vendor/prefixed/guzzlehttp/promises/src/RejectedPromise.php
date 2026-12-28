@@ -6,8 +6,8 @@ namespace Matomo\Dependencies\GoogleAnalyticsImporter\GuzzleHttp\Promise;
 /**
  * A promise that has been rejected.
  *
- * Thenning off of this promise will invoke the onRejected callback
- * immediately and ignore other callbacks.
+ * Thenning off of this promise queues the onRejected callback on the task queue
+ * and ignores other callbacks.
  *
  * @final
  */

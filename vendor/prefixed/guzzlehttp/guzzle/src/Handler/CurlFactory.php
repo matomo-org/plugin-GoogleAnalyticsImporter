@@ -2213,6 +2213,8 @@ class CurlFactory implements CurlFactoryInterface
         } else {
             ++$easy->options['_curl_retries'];
         }
+        // The delay applies once, before the first attempt.
+        unset($easy->options['delay']);
         return $handler($easy->request, $easy->options);
     }
     /**

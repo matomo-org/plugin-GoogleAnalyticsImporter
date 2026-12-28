@@ -108,7 +108,9 @@ abstract class OpenSSH
             self::checkType($type);
             return compact('type', 'publicKey', 'paddedKey');
         }
-        $parts = preg_split("#[\t ]+#", $key, 3);
+        // trim() so that the trailing newline that's typically present when a key is read from a file
+        // (eg. authorized_keys or id_rsa.pub) doesn't wind up in the comment
+        $parts = preg_split("#[\t ]+#", trim($key), 3);
         if (!isset($parts[1])) {
             $key = base64_decode($parts[0]);
             $comment = \false;
@@ -169,7 +171,7 @@ abstract class OpenSSH
         list(, $checkint) = unpack('N', Random::string(4));
         $comment = isset($options['comment']) ? $options['comment'] : self::$comment;
         $paddedKey = Strings::packSSH2('NN', $checkint, $checkint) . $privateKey . Strings::packSSH2('s', $comment);
-        $usesEncryption = !empty($password) && is_string($password);
+        $usesEncryption = is_string($password) && $password !== '';
         /*
           from http://tools.ietf.org/html/rfc4253#section-6 :
         

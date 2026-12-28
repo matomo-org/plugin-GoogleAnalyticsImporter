@@ -43,6 +43,15 @@ class Integer extends Base
      */
     protected $instanceID;
     /**
+     * The BinaryField this Integer belongs to
+     *
+     * Held so that the field (and, with it, the static per-instance caches that its
+     * destructor clears) lives at least as long as any of its elements.
+     *
+     * @var BinaryField|null
+     */
+    protected $field;
+    /**
      * Holds the PrimeField's modulo
      *
      * @var array<int, string>
@@ -57,9 +66,10 @@ class Integer extends Base
     /**
      * Default constructor
      */
-    public function __construct($instanceID, $num = '')
+    public function __construct($instanceID, $num = '', $field = null)
     {
         $this->instanceID = $instanceID;
+        $this->field = $field;
         if (!strlen($num)) {
             $this->value = '';
         } else {
@@ -82,6 +92,14 @@ class Integer extends Base
     public static function setRecurringModuloFunction($instanceID, callable $function)
     {
         static::$reduce[$instanceID] = $function;
+    }
+    /**
+     * Delete the modulo for a given instance
+     */
+    public static function cleanupCache($instanceID)
+    {
+        unset(static::$modulo[$instanceID]);
+        unset(static::$reduce[$instanceID]);
     }
     /**
      * Tests a parameter to see if it's of the right instance
@@ -302,7 +320,7 @@ class Integer extends Base
         $length = strlen(static::$modulo[$this->instanceID]);
         $x = str_pad($this->value, $length, "\x00", \STR_PAD_LEFT);
         $y = str_pad($y->value, $length, "\x00", \STR_PAD_LEFT);
-        return new static($this->instanceID, $x ^ $y);
+        return new static($this->instanceID, $x ^ $y, $this->field);
     }
     /**
      * Subtracts two BinaryFieldIntegers.
@@ -321,7 +339,7 @@ class Integer extends Base
     public function multiply(self $y)
     {
         static::checkInstance($this, $y);
-        return new static($this->instanceID, static::polynomialMultiply($this->value, $y->value));
+        return new static($this->instanceID, static::polynomialMultiply($this->value, $y->value), $this->field);
     }
     /**
      * Returns the modular inverse of a BinaryFieldInteger
@@ -333,7 +351,7 @@ class Integer extends Base
         $remainder0 = static::$modulo[$this->instanceID];
         $remainder1 = $this->value;
         if ($remainder1 == '') {
-            return new static($this->instanceID);
+            return new static($this->instanceID, '', $this->field);
         }
         $aux0 = "\x00";
         $aux1 = "\x01";
@@ -349,7 +367,7 @@ class Integer extends Base
             $aux0 = $aux1;
             $aux1 = $aux;
         }
-        $temp = new static($this->instanceID);
+        $temp = new static($this->instanceID, '', $this->field);
         $temp->value = ltrim($aux1, "\x00");
         return $temp;
     }
@@ -375,7 +393,7 @@ class Integer extends Base
     public function negate()
     {
         $x = str_pad($this->value, strlen(static::$modulo[$this->instanceID]), "\x00", \STR_PAD_LEFT);
-        return new static($this->instanceID, $x ^ static::$modulo[$this->instanceID]);
+        return new static($this->instanceID, $x ^ static::$modulo[$this->instanceID], $this->field);
     }
     /**
      * Returns the modulo
@@ -417,7 +435,7 @@ class Integer extends Base
     /**
      * Converts an Integer to a BigInteger
      *
-     * @return string
+     * @return BigInteger
      */
     public function toBigInteger()
     {

@@ -13,6 +13,7 @@
 namespace Matomo\Dependencies\GoogleAnalyticsImporter\phpseclib3\Math\BigInteger\Engines;
 
 use Matomo\Dependencies\GoogleAnalyticsImporter\phpseclib3\Exception\BadConfigurationException;
+use Matomo\Dependencies\GoogleAnalyticsImporter\phpseclib3\Exception\DivisionByZeroException;
 /**
  * GMP Engine.
  *
@@ -184,6 +185,9 @@ class GMP extends Engine
      */
     public function divide(GMP $y)
     {
+        if (!gmp_sign($y->value)) {
+            throw new DivisionByZeroException('Division by zero');
+        }
         $quotient = new self();
         $remainder = new self();
         list($quotient->value, $remainder->value) = gmp_div_qr($this->value, $y->value);
@@ -568,6 +572,9 @@ class GMP extends Engine
      */
     public static function scan1divide(GMP $r)
     {
+        if (!gmp_sign($r->value)) {
+            throw new \InvalidArgumentException('Zero has no set bits');
+        }
         $s = gmp_scan1($r->value, 0);
         $r->value >>= $s;
         return $s;

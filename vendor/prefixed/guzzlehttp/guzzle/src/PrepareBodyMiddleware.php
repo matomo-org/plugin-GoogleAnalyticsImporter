@@ -46,6 +46,7 @@ class PrepareBodyMiddleware
                 $modify['set_headers']['Content-Length'] = (string) $size;
             } else {
                 $modify['set_headers']['Transfer-Encoding'] = 'chunked';
+                $options['_provisional_transfer_encoding'] = \true;
             }
         }
         // Add the expect header if needed.

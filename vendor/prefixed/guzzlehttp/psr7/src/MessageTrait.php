@@ -30,6 +30,9 @@ trait MessageTrait
         if (!\is_string($version)) {
             \Matomo\Dependencies\GoogleAnalyticsImporter\trigger_deprecation('guzzlehttp/psr7', '2.11', 'Passing %s to MessageInterface::withProtocolVersion() is deprecated; guzzlehttp/psr7 3.0 requires string.', \get_debug_type($version));
         }
+        if (\is_numeric($version)) {
+            $version = (string) $version;
+        }
         $this->assertProtocolVersion($version);
         if ($this->protocol === $version) {
             return $this;

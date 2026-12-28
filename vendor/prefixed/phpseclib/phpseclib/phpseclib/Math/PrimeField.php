@@ -63,7 +63,7 @@ class PrimeField extends FiniteField
      */
     public function newInteger(BigInteger $num)
     {
-        return new Integer($this->instanceID, $num);
+        return new Integer($this->instanceID, $num, $this);
     }
     /**
      * Returns an integer on the finite field between one and the prime modulo
@@ -76,7 +76,7 @@ class PrimeField extends FiniteField
         if (!isset($one)) {
             $one = new BigInteger(1);
         }
-        return new Integer($this->instanceID, BigInteger::randomRange($one, Integer::getModulo($this->instanceID)));
+        return new Integer($this->instanceID, BigInteger::randomRange($one, Integer::getModulo($this->instanceID)), $this);
     }
     /**
      * Returns the length of the modulo in bytes
