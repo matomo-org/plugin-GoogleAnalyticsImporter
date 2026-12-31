@@ -14,6 +14,8 @@ use Piwik\Db;
 use Piwik\Option;
 use Piwik\Plugins\GoogleAnalyticsImporter\Commands\ImportReports;
 use Piwik\Plugins\GoogleAnalyticsImporter\ImportStatus;
+use Piwik\Plugins\GoogleAnalyticsImporter\Tasks;
+use Piwik\SettingsPiwik;
 use Piwik\Site;
 use Piwik\Tests\Framework\Fixture;
 use Piwik\Tests\Framework\TestCase\IntegrationTestCase;
@@ -99,6 +101,18 @@ class ImportStatusTest extends IntegrationTestCase
         $this->instance->deleteStatus($idSite);
         $status = $this->getImportStatus($idSite);
         $this->assertEmpty($status);
+    }
+    public function test_deleteStatus_removesImportAndArchiveLogs()
+    {
+        $idSite = 5;
+        $hostname = SettingsPiwik::getPiwikInstanceId();
+        $importLogFile = Tasks::getImportLogFile($idSite, $hostname, \false);
+        $archiveLogFile = Tasks::getArchiveLogFile($idSite, $hostname, \false);
+        file_put_contents($importLogFile, 'import');
+        file_put_contents($archiveLogFile, 'archive');
+        $this->instance->deleteStatus($idSite);
+        $this->assertFileDoesNotExist($importLogFile);
+        $this->assertFileDoesNotExist($archiveLogFile);
     }
     public function test_error_workflow()
     {

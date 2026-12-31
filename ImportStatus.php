@@ -256,7 +256,7 @@ class ImportStatus
         $logToSingleFile = StaticContainer::get('GoogleAnalyticsImporter.logToSingleFile');
         $importLogFile = \Piwik\Plugins\GoogleAnalyticsImporter\Tasks::getImportLogFile($idSite, $hostname, $logToSingleFile);
         @unlink($importLogFile);
-        $archiveLogFile = \Piwik\Plugins\GoogleAnalyticsImporter\Tasks::getImportLogFile($idSite, $hostname, $logToSingleFile);
+        $archiveLogFile = \Piwik\Plugins\GoogleAnalyticsImporter\Tasks::getArchiveLogFile($idSite, $hostname, $logToSingleFile);
         @unlink($archiveLogFile);
     }
     /**
@@ -363,7 +363,7 @@ class ImportStatus
             $status['errorDescription'] = Piwik::translate('GoogleAnalyticsImporter_StatusPermissionDeniedDescription', ['<a href="' . $forumUrl . '" target="_blank" rel="noreferrer noopener">', '</a>']);
         } elseif (!empty($status['status']) && $status['status'] === self::STATUS_UNAUTHENTICATED) {
             $status['statusName'] = Piwik::translate('GoogleAnalyticsImporter_StatusUnAuthenticated');
-            $status['errorDescription'] = Piwik::translate('GoogleAnalyticsImporter_StatusUnAuthenticatedDescription', ['<a href=https://console.cloud.google.com/" target="_blank" rel="noreferrer noopener">', '</a>']);
+            $status['errorDescription'] = Piwik::translate('GoogleAnalyticsImporter_StatusUnAuthenticatedDescription', ['<a href="https://console.cloud.google.com/" target="_blank" rel="noreferrer noopener">', '</a>']);
         }
 
         return $status;
